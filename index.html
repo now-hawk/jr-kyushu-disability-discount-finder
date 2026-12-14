@@ -348,9 +348,18 @@ footer{margin-top:26px}
 <footer>
   <div class="ad-slot" data-ad-placement="footer" aria-label="広告">
     <span class="ad-label">広告</span>
-    <!-- admax -->
-    <script src="https://adm.shinobi.jp/s/aac74d6d7c52c005cb862e361c0663f0"></script>
-    <!-- admax -->
+    <script>
+    /* 忍者AdMax 300x250：画面幅でスマホ向け／PC向けのどちらか一方だけを
+       読み込む（767px以下はスマホ向け、768px以上はPC向け）。
+       広告タグは document.write を使うため、フッターでは解析中に
+       同期的にタグを書き出して、従来の静的タグと同じ形で読み込む */
+    (function(){
+      var admaxTagSrc = window.matchMedia("(max-width: 767px)").matches
+        ? "https://adm.shinobi.jp/s/aac74d6d7c52c005cb862e361c0663f0"
+        : "https://adm.shinobi.jp/s/cd9ddc84bdc84b5d73f55bc4f875e61a";
+      document.write('<!-- admax --><script src="' + admaxTagSrc + '"><\/script><!-- admax -->');
+    })();
+    </script>
   </div>
   <div class="disclaimer">
     <h3>免責事項</h3>
@@ -1413,11 +1422,20 @@ function usesBrt(pathInfo){
     pathInfo.stations.some(function(s){ return brtStations.indexOf(s) !== -1; });
 }
 /* 忍者AdMaxの広告タグ（300x250 インライン枠）。
+   スマホ向けとPC向けの2つの枠があり、画面幅でどちらか一方だけを
+   読み込む（767px以下はスマホ向け、768px以上はPC向け。両方は
+   同時に読み込まない）。フッターの枠はHTML側で同じ条件で出し分ける。
    結果間・結果下の枠は検索のたびに動的に生成されるため、innerHTMLに
    scriptタグを書いても実行されない。枠のHTMLだけを先に置き、DOMへ
    反映したあと mountInfeedAds() で script要素を作って挿入し、
-   実行される形で読み込む。フッターの枠は静的HTMLにタグを直接置く。 */
-var ADMAX_SRC = "https://adm.shinobi.jp/s/aac74d6d7c52c005cb862e361c0663f0";
+   実行される形で読み込む。 */
+var ADMAX_SRC_SMARTPHONE = "https://adm.shinobi.jp/s/aac74d6d7c52c005cb862e361c0663f0";
+var ADMAX_SRC_PC = "https://adm.shinobi.jp/s/cd9ddc84bdc84b5d73f55bc4f875e61a";
+function admaxSrc(){
+  return window.matchMedia("(max-width: 767px)").matches
+    ? ADMAX_SRC_SMARTPHONE
+    : ADMAX_SRC_PC;
+}
 function infeedAdHtml(isAfterLast){
   return '<div class="ad-slot ad-slot--infeed" data-ad-placement="' +
     (isAfterLast ? "after-last-result" : "between-results") +
@@ -1426,11 +1444,12 @@ function infeedAdHtml(isAfterLast){
 }
 function mountInfeedAds(container){
   var slots = container.querySelectorAll("[data-ad-pending]");
+  var src = admaxSrc();
   Array.prototype.forEach.call(slots, function(slot){
     slot.removeAttribute("data-ad-pending");
     slot.appendChild(document.createComment(" admax "));
     var script = document.createElement("script");
-    script.src = ADMAX_SRC;
+    script.src = src;
     slot.appendChild(script);
     slot.appendChild(document.createComment(" admax "));
   });
