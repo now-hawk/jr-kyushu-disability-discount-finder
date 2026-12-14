@@ -232,18 +232,31 @@ details.path p.judgement{color:var(--ink);font-weight:700;background:var(--brand
 .notes-subhead{font-size:1rem;color:var(--brand-dark);margin:18px 0 8px}
 .notes a{color:var(--brand-dark);font-weight:700}
 footer{margin-top:26px}
-/* 忍者AdMax 300x250 インライン広告枠。広告が読み込まれる前・
-   表示されない環境でも高さを確保し、レイアウトがずれないようにする */
+/* 忍者AdMax 300x250 インライン広告枠。高さは「広告」ラベル＋
+   250px＋余白分だけに抑え、広告が読み込まれる前・表示されない
+   環境でも同じ高さを確保してレイアウトがずれないようにする。
+   ラベルは上端に置き、空の枠で中央に浮かないようにする */
 .ad-slot{border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--muted);
-  text-align:center;padding:10px 8px;margin-bottom:14px;min-height:282px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  text-align:center;padding:8px;margin-bottom:14px;
+  min-height:calc(250px + 20px + 4px + 16px + 2px);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
   overflow:hidden}
-.ad-slot .ad-label{font-size:.78rem;line-height:1.4;color:var(--muted)}
+.ad-slot .ad-label{font-size:.78rem;line-height:20px;height:20px;color:var(--muted)}
 .ad-slot iframe,.ad-slot img{max-width:100%}
+.ad-slot img{height:auto}
+/* フッター広告の入れ物。忍者AdMaxの自動リサイズは、タグが書き出す
+   要素の親要素の幅に合わせてバナーを拡大する。親が枠全体（余白込み）
+   だと拡大後のバナーが枠の内側より広くなり、右側が切れてしまう。
+   そのためタグを最大幅300px・中央寄せの入れ物で包み、拡大が
+   起きない幅で読み込ませる。内部の要素も入れ物の幅を超えないよう
+   抑え、はみ出しは overflow:hidden で枠内に収める */
+.ad-box{width:300px;max-width:100%;height:250px;margin:0 auto;overflow:hidden;flex:none}
+.ad-box div,.ad-box a,.ad-box iframe,.ad-box img{max-width:100%}
 /* 結果間・結果下の広告は iframe の中でタグを読み込む（理由は
-   mountInfeedAds のコメント参照）。300x250・枠線なし・中央寄せ */
-.ad-slot iframe.ad-frame{width:300px;height:250px;border:0;display:block;
-  margin:0 auto;background:transparent}
+   mountInfeedAds のコメント参照）。300x250・枠線なし・中央寄せ。
+   狭い画面では枠の内幅まで縮めて、はみ出さないようにする */
+.ad-slot iframe.ad-frame{width:300px;max-width:100%;height:250px;border:0;display:block;
+  margin:0 auto;background:transparent;flex:none}
 .ad-slot--infeed{grid-column:1/-1;margin-bottom:0}
 .disclaimer{font-size:.85rem;color:var(--muted);background:#fff;border:1px solid var(--line);
   border-radius:14px;padding:16px 18px}
@@ -352,6 +365,7 @@ footer{margin-top:26px}
 <footer>
   <div class="ad-slot" data-ad-placement="footer" aria-label="広告">
     <span class="ad-label">広告</span>
+    <div class="ad-box">
     <script>
     /* 忍者AdMax 300x250：画面幅でスマホ向け／PC向けのどちらか一方だけを
        読み込む（767px以下はスマホ向け、768px以上はPC向け）。
@@ -364,6 +378,7 @@ footer{margin-top:26px}
       document.write('<!-- admax --><script src="' + admaxTagSrc + '"><\/script><!-- admax -->');
     })();
     </script>
+    </div>
   </div>
   <div class="disclaimer">
     <h3>免責事項</h3>
