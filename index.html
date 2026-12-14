@@ -281,7 +281,7 @@ footer{margin-top:26px}
 <header>
   <span class="badge100">営業キロ 100km超で 5割引</span>
   <h1>JR九州<br>障害者割引 買い方ファインダー</h1>
-  <p>九州内の出発駅と、目的地（九州外の駅も選べます）を入れると、その区間の通常運賃と、「目的地の先まで買うと安くなるか」「あと少し足せば遠くまで行けるか」を比べます。</p>
+  <p>九州内の出発駅と、目的地（九州外の駅も選べます）を入れると、その区間の通常運賃と、100km超まで買った場合の運賃でどこまで行けるかを比べます。ついでのお出かけ先選びにどうぞ。</p>
 </header>
 
 <section class="panel" aria-labelledby="h-step1">
@@ -336,7 +336,7 @@ footer{margin-top:26px}
   <ul class="howto">
     <li>九州内の出発駅と、目的地（九州外の駅も選べます）を選び、「買い方を比べる」を押します。在来線と新幹線は、上の切り替えでどちらか一方を調べます。</li>
     <li>通常運賃と、100km超の駅まで買って5割引を使った場合の運賃を比べ、安い方を大きく表示します。</li>
-    <li>候補の駅まで買っても、目的地で途中下車できます。方面・乗り換え・計算内訳は各カードで確認できます。</li>
+    <li>候補の駅まで買うと、目的地で途中下車して、その先まで行けます。方面・乗り換え・計算内訳は各カードで確認できます。</li>
   </ul>
 </section>
 
@@ -1656,7 +1656,7 @@ function fareNarrativeHtml(kind, destNormal, destDiscount, discounts, isSingle){
   if(kind === "over"){
     return "目的地まででも営業キロ100kmを超えるため、5割引で <strong>" +
       yen(destDiscount) + "</strong> で買えます。通常運賃" + yen(destNormal) +
-      "より <strong>" + yen(destNormal - destDiscount) + "お得</strong>です。";
+      "より <strong>" + yen(destNormal - destDiscount) + "安くなります</strong>。";
   }
   var minD = discounts[0], maxD = discounts[discounts.length - 1];
   if(minD === maxD){
@@ -1664,7 +1664,7 @@ function fareNarrativeHtml(kind, destNormal, destDiscount, discounts, isSingle){
     if(d < destNormal){
       return "営業キロ100kmを超える駅まで買うと、5割引で <strong>" + yen(d) +
         "</strong> で買えます。目的地までの通常運賃" + yen(destNormal) + "より <strong>" +
-        yen(destNormal - d) + "お得</strong>です。" +
+        yen(destNormal - d) + "安くなります</strong>。" +
         (isSingle ? "下の駅まで買えます。"
           : "その" + yen(d) + "でどこまで行けるか、候補は以下です。");
     }
@@ -1685,7 +1685,7 @@ function fareNarrativeHtml(kind, destNormal, destDiscount, discounts, isSingle){
     "</strong> で買えます。";
   if(maxD < destNormal){
     text += "目的地までの通常運賃" + yen(destNormal) + "より、<strong>最大で" +
-      yen(destNormal - minD) + "お得</strong>です。" +
+      yen(destNormal - minD) + "安くなります</strong>。" +
       "その運賃でどこまで行けるか、候補は以下です。";
   } else if(minD < destNormal){
     text += "目的地までの通常運賃" + yen(destNormal) +
@@ -1745,8 +1745,8 @@ function discountFareHtml(analysis, destNormal, discounts, relation){
   if(maxD < destNormal){
     diffClass = "cheaper";
     diffText = isRange
-      ? "通常運賃より最大" + yen(destNormal - minD) + "お得"
-      : "通常運賃より" + yen(destNormal - minD) + "お得";
+      ? "通常運賃より最大" + yen(destNormal - minD) + "安くなります"
+      : "通常運賃より" + yen(destNormal - minD) + "安くなります";
   } else if(minD > destNormal){
     diffClass = "extra";
     diffText = isRange
@@ -1800,8 +1800,7 @@ function destFirstHtml(analyses, fromName, toName){
       verdict = fareNarrativeHtml(analysis.kind, destNormal,
         analysis.fare.discount, discounts, analysis.options.length === 1);
     } else if(analysis.kind === "extend-not-cheaper"){
-      verdict = "そのまま目的地まで買うのがよいでしょう。" +
-        "先まで延ばして営業キロ100kmを超えても、安くなる買い方はありません。";
+      verdict = "そのまま目的地まで買うのがよいでしょう。";
     } else {
       verdict = "そのまま目的地まで買うのがよいでしょう。" +
         "目的地の先へ延ばして100kmを超える駅が、収録範囲にありません。";
