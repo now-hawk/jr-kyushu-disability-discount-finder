@@ -1,0 +1,2032 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>JR九州 障害者割引 買い方ファインダー</title>
+<style>
+:root{
+  /* JR九州カラー：赤を基調に白と組み合わせる。割引運賃の緑は
+     「お得」を表す意味のある色分けとして維持する */
+  --brand:#c8102e; --brand-dark:#8f0a22; --brand-soft:#fdeef0;
+  --green:#1e8a5a; --green-dark:#145c3a; --green-soft:#e7f5ee;
+  --ink:#2a2320; --muted:#635650; --line:#eccfd3;
+  --warn-bg:#fff7e6; --warn-line:#e8c877; --warn-ink:#6b5310;
+  --card:#ffffff; --bg:#fdf6f6; --radius:16px;
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 40px}
+header{background:linear-gradient(135deg,#7a0016,var(--brand) 60%,#e60012);color:#fff;
+  padding:28px 20px 24px;border-radius:0 0 24px 24px;margin:0 -16px 20px}
+header h1{font-size:1.55rem;line-height:1.45;margin:0 0 10px;font-weight:800;letter-spacing:.01em}
+header p{margin:0;font-size:1rem;opacity:.95}
+.badge100{display:inline-block;background:#fff;color:var(--brand-dark);font-weight:800;border-radius:999px;
+  padding:2px 14px;margin-bottom:12px;font-size:.92rem}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(143,10,34,.06)}
+h2{font-size:1.18rem;margin:0 0 14px;color:var(--brand-dark);display:flex;align-items:center;gap:10px}
+h2 .step{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800}
+label.field-label{display:block;font-weight:800;margin:0 0 8px;font-size:1.05rem}
+label.field-label .field-kind{color:var(--brand-dark)}
+.search-box{position:relative}
+input[type="text"]{width:100%;font-size:1.25rem;padding:16px 18px;border:2.5px solid var(--brand);
+  border-radius:14px;background:#fff;color:var(--ink);min-height:64px;font-family:inherit}
+input[type="text"]:focus{outline:3px solid #f0a8b5;outline-offset:1px}
+.hint{color:var(--muted);font-size:.92rem;margin:8px 2px 0}
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;
+  border:2px solid var(--brand);border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(143,10,34,.22);
+  max-height:380px;overflow-y:auto}
+.suggest[hidden]{display:none}
+.suggest button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;
+  text-align:left;background:#fff;border:0;border-bottom:1px solid #f6e3e6;padding:14px 18px;
+  font-size:1.15rem;cursor:pointer;color:var(--ink);min-height:56px;font-family:inherit}
+.suggest button:last-child{border-bottom:0}
+.suggest button:hover,.suggest button:focus{background:var(--brand-soft)}
+.suggest .yomi{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.suggest .none{padding:16px 18px;color:var(--muted)}
+.chip-label{font-weight:700;color:var(--muted);font-size:.9rem;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:1 1 21%;min-height:52px;font-size:1.02rem;font-weight:700;font-family:inherit;
+  background:var(--brand-soft);color:var(--brand-dark);border:2px solid #f0bcc4;border-radius:14px;cursor:pointer;padding:8px 4px}
+.chips button:hover,.chips button:focus{background:#fbdde1}
+.chips button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+/* 経路の種類の切り替え。在来線と新幹線は排他的に切り替え、
+   選んだほうの経路だけを検索して表示する（初期状態は在来線） */
+.route-mode{margin:0 0 20px}
+.route-mode-label{font-weight:800;margin:0 0 8px;font-size:1.05rem}
+.route-mode-buttons{display:flex;gap:6px;background:var(--brand-soft);
+  border:2px solid #f0bcc4;border-radius:16px;padding:6px}
+.route-mode-buttons button{flex:1 1 0;min-height:64px;font-size:1.18rem;font-weight:800;
+  font-family:inherit;background:transparent;color:var(--brand-dark);border:0;
+  border-radius:12px;cursor:pointer;padding:10px 6px;line-height:1.4}
+.route-mode-buttons button:hover{background:#fbdde1}
+.route-mode-buttons button[aria-pressed="true"]{background:var(--brand);color:#fff;
+  box-shadow:0 3px 10px rgba(143,10,34,.3)}
+.route-mode-buttons button[aria-pressed="true"]:hover{background:var(--brand)}
+.route-mode-buttons .mode-check{visibility:hidden;margin-right:4px}
+.route-mode-buttons button[aria-pressed="true"] .mode-check{visibility:visible}
+.route-mode-note{color:var(--muted);font-size:.92rem;margin:8px 2px 0}
+.swap-row{display:flex;justify-content:center;margin:16px 0 4px}
+.swap-button{min-height:56px;font-size:1.05rem;font-weight:800;font-family:inherit;color:var(--brand-dark);
+  background:#fff;border:2.5px solid var(--brand);border-radius:999px;cursor:pointer;padding:10px 26px}
+.swap-button:hover,.swap-button:focus{background:var(--brand-soft)}
+.swap-note{margin:10px 0 0;background:var(--warn-bg);border:1.5px solid var(--warn-line);
+  color:var(--warn-ink);border-radius:12px;padding:10px 14px;font-size:.95rem;text-align:center}
+.swap-note[hidden]{display:none}
+.field-block{margin-top:18px}
+.field-block:first-of-type{margin-top:0}
+/* 緑は「お得・安い方」専用。対象の説明など、お得と関係ない案内は
+   JR九州の赤基調に合わせた色にする */
+.target-note{margin-top:18px;background:var(--brand-soft);border:1.5px solid #f0bcc4;
+  border-radius:14px;padding:14px 16px;color:#4a2b31}
+.target-note strong{display:block;color:var(--brand-dark);margin-bottom:4px}
+.target-note p{margin:0}
+.big-button{width:100%;min-height:68px;font-size:1.3rem;font-weight:800;font-family:inherit;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-dark));border:0;border-radius:16px;cursor:pointer;
+  box-shadow:0 6px 16px rgba(200,16,46,.3);padding:16px}
+.big-button:hover,.big-button:focus{filter:brightness(1.07)}
+.big-button:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.result-head{font-size:1.15rem;margin:0 0 6px}
+.result-head strong{color:var(--brand-dark);font-size:1.35rem}
+.result-sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+/* 共通ルール：どの検索でも、まず目的地までの営業キロと通常運賃を出す */
+.dest-first{border:2px solid var(--brand);background:#fff;border-radius:var(--radius);
+  padding:18px;margin:0 0 16px}
+.dest-first h3{margin:0 0 12px;font-size:1.18rem;color:var(--brand-dark)}
+.dest-first-group + .dest-first-group{border-top:1.5px dashed var(--line);margin-top:16px;padding-top:16px}
+.dest-first-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 16px}
+.dest-first-route{margin:0;color:var(--muted);font-size:.95rem}
+.dest-first-km{margin:2px 0 0;font-size:1.05rem}
+.dest-first-km strong{color:var(--brand-dark);font-size:1.3rem}
+/* 運賃は通常運賃のすぐ下に割引運賃を積んで比べられるようにする。
+   並び順は通常→割引のまま、安い方を大きい文字・安くない方を
+   小さい文字（高齢者にも読める大きさは保つ）にして、金額の
+   大小関係が文字の大きさでも分かるようにする。同額の場合は
+   同じ大きさ。割引運賃の方が高い場合は「（参考）」の見出しで
+   緑の強調も弱め、あくまでオマケ提案として見えるようにする */
+.dest-first-fares{display:grid;gap:8px;min-width:260px;flex:0 1 300px}
+.dest-first-fare{background:var(--brand-soft);border-radius:12px;padding:10px 18px;text-align:right}
+.dest-first-fare span{display:block;font-size:.85rem;color:var(--muted);font-weight:700}
+.dest-first-fare strong{display:block;font-size:1.6rem;line-height:1.3;color:var(--brand-dark)}
+.dest-first-fare.cheaper{padding:12px 18px}
+.dest-first-fare.cheaper strong{font-size:2.05rem}
+.dest-first-fare.cheaper:not(.discount){border:2px solid var(--brand)}
+.dest-first-fare.pricier strong{font-size:1.25rem;color:#6b4a50}
+.dest-first-fare.equal strong{font-size:1.6rem}
+.dest-first-fare.discount{background:var(--green-soft);border:2px solid #7cc7a2}
+.dest-first-fare.discount span{color:var(--green-dark)}
+.dest-first-fare.discount strong{color:var(--green-dark)}
+.dest-first-fare.discount.range strong{white-space:nowrap}
+.dest-first-fare.discount.range.cheaper strong{font-size:1.65rem}
+.dest-first-fare.discount.range.equal strong{font-size:1.45rem}
+.dest-first-fare.discount.reference{background:#f4f7f5;border:1.5px dashed #a9c4b5}
+.dest-first-fare.discount.reference span{color:var(--muted)}
+.dest-first-fare.discount.reference strong{color:#4d665a}
+.dest-first-fare.discount.range.reference strong{font-size:1.2rem}
+.dest-first-fare .fare-diff{display:inline-block;margin-top:4px;border-radius:999px;
+  padding:2px 12px;font-size:.92rem;font-weight:800}
+.dest-first-fare .fare-diff.cheaper{background:var(--green);color:#fff}
+.dest-first-fare .fare-diff.extra{background:var(--warn-bg);color:var(--warn-ink);
+  border:1.5px solid var(--warn-line)}
+.dest-first-fare .fare-diff.same{background:#fff;color:var(--green-dark);
+  border:1.5px solid #7cc7a2}
+.dest-first-verdict{margin:14px 0 0;border-radius:12px;padding:14px 16px;font-weight:600;font-size:1.05rem;line-height:1.75}
+.dest-first-verdict strong{font-weight:800;font-size:1.12em;white-space:nowrap}
+.dest-first-verdict.good{background:var(--green-soft);color:#1d4634}
+.dest-first-verdict.good strong{color:var(--green-dark)}
+.dest-first-verdict.extra{background:var(--brand-soft);color:var(--brand-dark)}
+.dest-first-verdict.plain{background:#f7f1f1;color:#453a37}
+.notice{background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--warn-ink);
+  border-radius:14px;padding:14px 18px;margin:0 0 16px;font-size:.98rem}
+.notice strong{display:block;margin-bottom:2px}
+.result-note{color:var(--muted);font-size:.92rem;margin:14px 2px 0}
+.cards{display:grid;gap:16px}
+.card{border:2px solid var(--line);border-radius:var(--radius);padding:18px;background:#fff}
+.card.shinkansen{border-color:#f0a8b5;background:linear-gradient(180deg,#fff5f6,#fff 55%)}
+/* 在来線タグは中立色（緑は「お得・安い方」専用にして意味を重ねない）。
+   新幹線タグだけJR九州の赤系で区別する */
+.card .route-tag{display:inline-block;font-size:.85rem;font-weight:800;border-radius:999px;padding:3px 12px;
+  background:#f3ecea;color:#5a4a45;border:1px solid #e0d0cb;margin-bottom:8px}
+.card.shinkansen .route-tag{background:var(--brand-soft);color:var(--brand-dark)}
+/* 候補カードは境界駅ファインダーの結果カードと同じ見せ方 */
+.card .station{font-size:1.7rem;font-weight:800;line-height:1.3;margin:0}
+.card .station .suffix{font-size:1rem;color:var(--muted);font-weight:700}
+.card .direction{color:var(--muted);margin:4px 0 12px;font-size:.95rem}
+.card .direction strong{color:var(--brand-dark);font-size:1.05rem}
+.km-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;background:var(--brand-soft);
+  border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.km-row .km{font-size:1.6rem;font-weight:800;color:var(--brand-dark)}
+.km-row .km-note{color:var(--muted);font-size:.9rem}
+/* 結論の文の色も先頭の結果と同じ原則：安くなる場合だけ緑、
+   あと少し足す場合は赤系、同額は中立色 */
+.saving{background:var(--green-soft);border:1.5px solid #a9dcc2;border-radius:14px;
+  padding:12px 16px;margin-top:12px;color:#23483a;line-height:1.75}
+.saving p{margin:0}
+.saving strong{color:var(--green-dark);font-size:1.08em;white-space:nowrap}
+.saving.extra{background:var(--brand-soft);border-color:#f0bcc4;color:var(--brand-dark)}
+.saving.extra strong{color:var(--brand-dark)}
+.saving.same{background:#f7f1f1;border-color:var(--line);color:#453a37}
+.saving.same strong{color:var(--brand-dark)}
+/* 候補すべてに共通する運賃は、カードごとに繰り返さず一覧の前に1回だけ。
+   まとめ全体の緑も、候補が目的地の通常運賃より安くなる場合だけにし、
+   あと少し足す候補だけ・安い候補と高い候補が混ざる場合は中立にする */
+.common-summary{border:2px solid #7cc7a2;background:linear-gradient(180deg,#f0faf4,#fff 60%);
+  border-radius:var(--radius);padding:18px;margin:0 0 16px}
+.common-summary.extra,.common-summary.mixed{border-color:#e8b7bf;
+  background:linear-gradient(180deg,#fff5f6,#fff 60%)}
+.common-summary h3{margin:0 0 6px;font-size:1.18rem;color:var(--green-dark)}
+.common-summary.extra h3,.common-summary.mixed h3{color:var(--brand-dark)}
+.common-summary .common-target{margin:0 0 14px;color:#6b4a50}
+.common-group + .common-group{border-top:1.5px dashed #a9dcc2;margin-top:16px;padding-top:16px}
+.common-summary.extra .common-group + .common-group,
+.common-summary.mixed .common-group + .common-group{border-top-color:var(--line)}
+.common-group h4{margin:0 0 10px;font-size:1.02rem;color:var(--brand-dark);line-height:1.55}
+.common-summary .saving{margin-top:0}
+.common-summary .common-note{font-size:.92rem;color:var(--warn-ink);background:var(--warn-bg);
+  border-radius:10px;padding:8px 12px;margin:14px 0 0}
+/* 候補がなく選択肢が一択の場合は、方面・乗り換えも先頭の結果に含める */
+.dest-first-direction{margin:4px 0 0;color:#6b4a50;font-size:.95rem}
+.dest-first-direction strong{color:var(--brand-dark);font-size:1.05rem}
+.fares{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fare{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center;background:#fff}
+.fare .fare-label{display:block;font-size:.85rem;color:var(--muted);font-weight:700}
+.fare .fare-value{display:block;font-size:1.35rem;font-weight:800}
+/* 候補ごとの運賃も先頭と同じ原則：目的地の通常運賃より安い割引運賃
+   だけを緑で大きくし、高い場合は「（参考）」として小さく弱くする。
+   候補駅までの通常運賃は割引前の額なので、常に小さめに示す */
+.fare.pricier .fare-value{font-size:1.15rem;color:#6b4a50}
+.fare.discount{background:var(--green-soft);border-color:#a9dcc2}
+.fare.discount .fare-value{color:var(--green-dark);font-size:1.55rem}
+.fare.discount.cheaper .fare-value{font-size:1.6rem}
+.fare.discount.equal .fare-value{font-size:1.35rem}
+.fare.discount.reference{background:#f4f7f5;border:1.5px dashed #a9c4b5}
+.fare.discount.reference .fare-label{color:var(--muted)}
+.fare.discount.reference .fare-value{font-size:1.2rem;color:#4d665a}
+.card .note,.dest-first .note{font-size:.9rem;color:var(--warn-ink);background:var(--warn-bg);border-radius:10px;padding:8px 12px;margin:10px 0 0}
+details.path{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+details.path summary{cursor:pointer;font-weight:700;color:var(--brand-dark);min-height:44px;display:flex;align-items:center}
+details.path h4{margin:16px 0 6px;font-size:1rem;color:var(--brand-dark)}
+.calc-scroll{margin-top:8px}
+.calc-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.calc-table th,.calc-table td{padding:6px 8px;border-bottom:1px solid #f6e3e6;text-align:left;vertical-align:top}
+.calc-table th{background:var(--brand-soft);color:var(--brand-dark);white-space:nowrap}
+.calc-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc-table tr.row-dest{background:var(--brand-soft);font-weight:800}
+.calc-table tr.row-final{background:#fff3d6;font-weight:800}
+details.path p.judgement{color:var(--ink);font-weight:700;background:var(--brand-soft);
+  border-radius:10px;padding:10px 12px;margin-top:12px;word-break:normal}
+.fare-breakdown{margin:10px 0 0;padding-left:1.2em;font-size:.95rem}
+.fare-breakdown li{margin-bottom:4px}
+.empty{border:2px dashed var(--line);border-radius:var(--radius);padding:24px;text-align:center;color:var(--muted)}
+.howto{margin:0;padding-left:1.3em}
+.howto li{margin-bottom:8px}
+.notes{margin:0;padding-left:1.2em;font-size:.95rem;color:#4a3f3b}
+.notes li{margin-bottom:8px}
+.notes-subhead{font-size:1rem;color:var(--brand-dark);margin:18px 0 8px}
+.notes a{color:var(--brand-dark);font-weight:700}
+footer{margin-top:26px}
+.ad-slot{border:2px dashed #dcc0c5;border-radius:14px;background:#faf1f2;color:var(--muted);
+  text-align:center;padding:26px 16px;margin-bottom:14px;font-weight:700}
+.ad-slot small{display:block;font-weight:400;font-size:.85rem;margin-top:4px}
+.ad-slot--infeed{grid-column:1/-1;margin-bottom:0}
+.disclaimer{font-size:.85rem;color:var(--muted);background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:16px 18px}
+.disclaimer h3{margin:0 0 8px;font-size:.95rem;color:var(--ink)}
+.disclaimer p{margin:0 0 8px}
+.disclaimer p:last-child{margin-bottom:0}
+@media(max-width:480px){
+  html{font-size:17px}
+  header h1{font-size:1.32rem}
+  .chips button{flex-basis:30%}
+  .route-mode-buttons button{font-size:1.05rem;padding:10px 2px;white-space:nowrap}
+  section.panel{padding:16px}
+  .fares{grid-template-columns:1fr}
+  .dest-first-fares{width:100%;min-width:0;flex-basis:100%}
+  .dest-first-fare{text-align:left}
+}
+@media print{.chips,.big-button,.ad-slot,.swap-row,.route-mode{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge100">営業キロ 100km超で 5割引</span>
+  <h1>JR九州<br>障害者割引 買い方ファインダー</h1>
+  <p>九州内の出発駅と、目的地（九州外の駅も選べます）を入れると、その区間の通常運賃と、「目的地の先まで買うと安くなるか」「あと少し足せば遠くまで行けるか」を比べます。</p>
+</header>
+
+<section class="panel" aria-labelledby="h-step1">
+  <h2 id="h-step1"><span class="step">1</span>出発駅と目的地を選ぶ</h2>
+  <div class="route-mode">
+    <p class="route-mode-label" id="route-mode-label">経路の種類</p>
+    <div class="route-mode-buttons" role="group" aria-labelledby="route-mode-label">
+      <button type="button" id="mode-local" aria-pressed="true"><span class="mode-check" aria-hidden="true">✓</span>在来線で調べる</button>
+      <button type="button" id="mode-shinkansen" aria-pressed="false"><span class="mode-check" aria-hidden="true">✓</span>新幹線で調べる</button>
+    </div>
+    <p class="route-mode-note" id="route-mode-note">在来線の経路だけを表示します。</p>
+  </div>
+  <div class="field-block">
+    <label class="field-label" for="from-input"><span class="field-kind">出発駅</span>（九州内の駅・漢字・ひらがなで検索できます）</label>
+    <div class="search-box">
+      <input type="text" id="from-input" value="熊本" autocomplete="off" enterkeyhint="search"
+        placeholder="例：くまもと、熊本、はかた" aria-describedby="search-hint" aria-expanded="false" role="combobox" aria-controls="from-suggest" aria-autocomplete="list">
+      <div class="suggest" id="from-suggest" role="listbox" hidden></div>
+    </div>
+    <p class="chip-label">主要駅から選ぶ（出発駅に入ります）</p>
+    <div class="chips" id="from-chips" aria-label="主要駅ワンタップ選択（出発駅）"></div>
+  </div>
+  <div class="swap-row">
+    <button type="button" class="swap-button" id="swap-button" aria-label="出発駅と目的地を入れ替える">⇅ 出発駅と目的地を入れ替える</button>
+  </div>
+  <p class="swap-note" id="swap-note" role="status" hidden></p>
+  <div class="field-block">
+    <label class="field-label" for="to-input"><span class="field-kind">目的地</span>（九州外の駅も選べます・漢字・ひらがなで検索できます）</label>
+    <div class="search-box">
+      <input type="text" id="to-input" value="筑後船小屋" autocomplete="off" enterkeyhint="search"
+        placeholder="例：ちくごふなごや、博多、おおいた" aria-describedby="search-hint" aria-expanded="false" role="combobox" aria-controls="to-suggest" aria-autocomplete="list">
+      <div class="suggest" id="to-suggest" role="listbox" hidden></div>
+    </div>
+    <p class="chip-label">主要駅から選ぶ（目的地に入ります）</p>
+    <div class="chips" id="to-chips" aria-label="主要駅ワンタップ選択（目的地）"></div>
+  </div>
+  <p class="hint" id="search-hint">駅名の一部を入力すると候補が表示されます。候補をタップしてください。出発駅は九州内の駅から選んでください（目的地は九州外の駅も選べます）。</p>
+  <div class="target-note">
+    <strong>対象について</strong>
+    <p>第1種・第2種手帳で単独乗車する場合の買い方を比べます。第1種で介護者同伴の場合は距離に関係なく割引が適用されます。</p>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="h-step2">
+  <h2 id="h-step2"><span class="step">2</span>買い方を比べる</h2>
+  <button type="button" class="big-button" id="search-button">買い方を比べる</button>
+  <div id="results" aria-live="polite" style="margin-top:22px"></div>
+</section>
+
+<section class="panel" aria-labelledby="h-howto">
+  <h2 id="h-howto">使い方と読み方</h2>
+  <ul class="howto">
+    <li>九州内の出発駅と、目的地（九州外の駅も選べます）を選び、「買い方を比べる」を押します。在来線と新幹線は、上の切り替えでどちらか一方を調べます。</li>
+    <li>通常運賃と、100km超の駅まで買って5割引を使った場合の運賃を比べ、安い方を大きく表示します。</li>
+    <li>候補の駅まで買っても、目的地で途中下車できます。方面・乗り換え・計算内訳は各カードで確認できます。</li>
+  </ul>
+</section>
+
+<section class="panel" aria-labelledby="h-notes">
+  <h2 id="h-notes">大切なお知らせ</h2>
+  <ul class="notes">
+    <li><strong>肥薩おれんじ鉄道（八代〜川内）</strong>はJR線ではないため、このアプリでは接続していません。八代〜川内間を通る場合は、JR線の営業キロとは別計算になります。</li>
+    <li><strong>筑肥線の姪浜〜博多間</strong>は福岡市地下鉄のため、JR線とは別計算（別運賃）です。姪浜から先のJR区間だけがこのアプリの営業キロに含まれます。</li>
+    <li><strong>日田彦山線BRT（添田〜夜明）</strong>はバス高速輸送システム区間です。運賃・割引の扱いはJRの鉄道区間と異なる場合があります。</li>
+    <li>新幹線を使う場合、割引になるのは<strong>乗車券のみ</strong>です。特急券（新幹線特急券）は別途必要で、障害者割引の対象外です。</li>
+    <li>地方交通線を含む経路では、幹線の営業キロと、地方交通線の営業キロを1.1倍した<strong>擬制キロ</strong>の合計で運賃区分を判定しています。地方交通線のみ・幹線と地方交通線の組み合わせで特定運賃が適用される場合は、その額で計算しています。</li>
+    <li><strong>宮崎空港線（田吉〜宮崎空港）</strong>を含む経路では、運賃区分の額に加算運賃130円を加えた額が通常運賃となり、割引後はその合計額の5割引（10円未満切り捨て）で表示します。</li>
+  </ul>
+  <h3 class="notes-subhead">目的地や候補が九州外にまたがる場合</h3>
+  <ul class="notes">
+    <li>目的地や候補駅が<strong>JR西日本区間</strong>にまたがる場合、その区間の運賃はJR九州と異なります。JR九州とまたがる場合は全区間の基準額にJR九州区間分の加算額を加えて計算しています。山陽本線の下関〜門司間はJR九州、山陽新幹線はJR西日本の区間として扱っています。</li>
+    <li>新下関〜博多間で新幹線と在来線を直接乗り継ぐ場合は、規則により乗り継ぎ駅で運賃を打ち切って計算します。その場合はカードと計算内訳に表示します。</li>
+  </ul>
+  <h3 class="notes-subhead">運賃の目安と出典</h3>
+  <ul class="notes">
+    <li>表示する運賃は<strong>目安</strong>です。区間外乗車の特例などにより、実際の金額と異なることがあります。</li>
+    <li>運賃表・割引条件の出典：<a href="https://www.jr-odekake.net/ticket/guide/ebook/pages/pageindices/index22.html" target="_blank" rel="noopener">JR西日本「きっぷのルール」（JR九州内の普通運賃表・特定運賃）</a>、<a href="https://www.jr-odekake.net/ticket/guide/ebook/pages/pageindices/index18.html" target="_blank" rel="noopener">同（JR東海・JR西日本内の幹線の普通運賃表）</a>、<a href="https://www.jr-odekake.net/ticket/guide/ebook/pages/pageindices/index24.html" target="_blank" rel="noopener">同（JR九州内の加算額表）</a>、<a href="https://www.jrkyushu.co.jp/railway/ticket/rule/06/" target="_blank" rel="noopener">JR九州「障害者割引制度のご案内」</a></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="ad-slot" aria-label="広告表示スペース">広告表示スペース（バナー枠）<small>ここにバナー広告が表示されます</small></div>
+  <div class="disclaimer">
+    <h3>免責事項</h3>
+    <p>本アプリは、収録した駅間営業キロデータをもとに最短営業キロの経路で探索し、運賃と買い方の目安を表示するものです。実際の営業キロ・運賃・割引の適用条件は、JR各社の旅客営業規則および窓口・公式サイトの案内が優先します。きっぷを購入する前に、必ず駅窓口等でご確認ください。</p>
+    <p>本アプリの利用により生じた損害について、開発者は責任を負いかねます。出発駅は九州内の駅が対象です。収録範囲はJR九州の主要幹線・新幹線・ローカル線と、目的地・候補駅として表示する九州外（山陽側）の区間です（肥薩おれんじ鉄道、福岡市地下鉄などJR線外の区間は含みません）。</p>
+  </div>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   駅間営業キロデータ（既存の境界駅ファインダーから引き継いだ検証済みデータ）
+   路線ごとに「駅名 -(営業キロ)- 駅名 -...」形式で保持します。
+   駅間キロはJR時刻表由来の駅一覧で照合し、総キロはJR九州公式資料で
+   裏取りしたものです。山陽新幹線は博多〜小倉間（67.2km）も収録しています。
+   ===================================================================== */
+var LINES = [
+  /* ===== 第1弾：主要幹線・新幹線 ===== */
+  {name:"鹿児島本線", type:"local", fareClass:"trunk", text:"門司港 -(4.0)- 小森江 -(1.5)- 門司 -(5.5)- 小倉 -(0.8)- 西小倉 -(3.5)- 九州工大前 -(1.9)- 戸畑 -(2.8)- 枝光 -(1.1)- スペースワールド -(1.1)- 八幡 -(2.7)- 黒崎 -(2.2)- 陣原 -(3.0)- 折尾 -(2.1)- 水巻 -(2.1)- 遠賀川 -(5.1)- 海老津 -(5.2)- 教育大前 -(1.9)- 赤間 -(4.2)- 東郷 -(3.2)- 東福間 -(2.7)- 福間 -(1.9)- 千鳥 -(2.1)- 古賀 -(1.4)- ししぶ -(1.4)- 新宮中央 -(1.7)- 福工大前 -(3.0)- 九産大前 -(1.7)- 香椎 -(1.2)- 千早 -(4.0)- 箱崎 -(1.4)- 吉塚 -(1.8)- 博多 -(2.7)- 竹下 -(2.4)- 笹原 -(1.6)- 南福岡 -(1.2)- 春日 -(1.3)- 大野城 -(1.4)- 水城 -(2.2)- 都府楼南 -(1.4)- 二日市 -(1.9)- 天拝山 -(3.6)- 原田 -(2.0)- けやき台 -(1.5)- 基山 -(2.1)- 弥生が丘 -(2.1)- 田代 -(1.2)- 鳥栖 -(3.6)- 肥前旭 -(3.5)- 久留米 -(4.9)- 荒木 -(3.8)- 西牟田 -(3.5)- 羽犬塚 -(3.6)- 筑後船小屋 -(2.5)- 瀬高 -(3.0)- 南瀬高 -(3.9)- 渡瀬 -(2.8)- 吉野 -(2.4)- 銀水 -(3.2)- 大牟田 -(4.1)- 荒尾 -(3.2)- 南荒尾 -(4.6)- 長洲 -(4.7)- 大野下 -(4.5)- 玉名 -(4.2)- 肥後伊倉 -(3.9)- 木葉 -(3.5)- 田原坂 -(4.4)- 植木 -(4.2)- 西里 -(2.9)- 崇城大学前 -(1.6)- 上熊本 -(3.3)- 熊本 -(3.2)- 西熊本 -(2.1)- 川尻 -(3.4)- 富合 -(2.2)- 宇土 -(4.8)- 松橋 -(6.2)- 小川 -(5.0)- 有佐 -(4.1)- 千丁 -(1.9)- 新八代 -(2.8)- 八代"},
+  /* 肥薩おれんじ鉄道区間（八代〜川内）はJR線外のため接続しない */
+  {name:"鹿児島本線", type:"local", fareClass:"trunk", text:"川内 -(2.6)- 隈之城 -(3.1)- 木場茶屋 -(6.3)- 串木野 -(2.2)- 神村学園前 -(2.4)- 市来 -(3.8)- 湯之元 -(2.5)- 東市来 -(5.9)- 伊集院 -(5.3)- 薩摩松元 -(2.4)- 上伊集院 -(5.0)- 広木 -(4.6)- 鹿児島中央"},
+  {name:"九州新幹線", type:"shinkansen", fareClass:"trunk", text:"博多(新幹線) -(28.6)- 新鳥栖(新幹線) -(7.1)- 久留米(新幹線) -(15.8)- 筑後船小屋(新幹線) -(17.8)- 新大牟田 -(21.1)- 新玉名 -(28.0)- 熊本(新幹線) -(32.9)- 新八代(新幹線) -(42.8)- 新水俣 -(16.0)- 出水 -(32.7)- 川内(新幹線) -(46.1)- 鹿児島中央(新幹線)"},
+  {name:"山陽本線", type:"local", fareClass:"trunk", text:"門司 -(6.3)- 下関 -(3.5)- 幡生 -(3.7)- 新下関 -(5.9)- 長府 -(6.2)- 小月 -(6.2)- 埴生 -(8.3)- 厚狭 -(6.3)- 小野田 -(3.5)- 宇部 -(6.5)- 厚東 -(10.3)- 本由良 -(4.5)- 嘉川 -(4.0)- 新山口 -(5.2)- 四辻 -(4.8)- 大道 -(7.8)- 防府 -(7.2)- 富海 -(8.5)- 戸田 -(3.8)- 福川 -(2.9)- 新南陽 -(4.1)- 徳山"},
+  {name:"山陽新幹線", type:"shinkansen", fareClass:"trunk", text:"博多(新幹線) -(67.2)- 小倉(新幹線) -(19.0)- 新下関(新幹線) -(26.6)- 厚狭(新幹線) -(35.1)- 新山口(新幹線) -(44.3)- 徳山(新幹線)"},
+  {name:"日豊本線", type:"local", fareClass:"trunk", text:"小倉 -(0.8)- 西小倉 -(2.7)- 南小倉 -(2.6)- 城野 -(2.3)- 安部山公園 -(3.2)- 下曽根 -(3.4)- 朽網 -(3.6)- 苅田 -(3.6)- 小波瀬西工大前 -(2.8)- 行橋 -(1.8)- 南行橋 -(3.4)- 新田原 -(3.7)- 築城 -(3.0)- 椎田 -(4.9)- 豊前松江 -(3.4)- 宇島 -(2.8)- 三毛門 -(2.0)- 吉富 -(1.8)- 中津 -(4.9)- 東中津 -(3.4)- 今津 -(2.4)- 天津 -(3.0)- 豊前善光寺 -(3.6)- 柳ヶ浦 -(1.9)- 豊前長洲 -(4.8)- 宇佐 -(3.6)- 西屋敷 -(5.8)- 立石 -(5.2)- 中山香 -(8.8)- 杵築 -(4.1)- 大神 -(3.9)- 日出 -(1.2)- 暘谷 -(2.9)- 豊後豊岡 -(3.6)- 亀川 -(2.1)- 別府大学 -(3.8)- 別府 -(2.0)- 東別府 -(7.6)- 西大分 -(2.5)- 大分 -(3.3)- 牧 -(1.8)- 高城 -(3.0)- 鶴崎 -(3.3)- 大在 -(3.1)- 坂ノ市 -(4.4)- 幸崎 -(7.2)- 佐志生 -(2.1)- 下ノ江 -(3.6)- 熊崎 -(2.9)- 上臼杵 -(1.6)- 臼杵 -(9.7)- 津久見 -(5.5)- 日代 -(3.8)- 浅海井 -(3.8)- 狩生 -(2.8)- 海崎 -(3.0)- 佐伯 -(4.6)- 上岡 -(6.4)- 直見 -(4.8)- 直川 -(10.6)- 重岡 -(6.8)- 宗太郎 -(7.5)- 市棚 -(4.7)- 北川 -(3.5)- 日向長井 -(4.6)- 北延岡 -(4.9)- 延岡 -(3.4)- 南延岡 -(3.5)- 旭ヶ丘 -(2.6)- 土々呂 -(4.3)- 門川 -(6.7)- 日向市 -(2.2)- 財光寺 -(4.2)- 南日向 -(6.6)- 美々津 -(4.4)- 東都農 -(4.6)- 都農 -(6.9)- 川南 -(8.0)- 高鍋 -(6.4)- 日向新富 -(6.7)- 佐土原 -(4.2)- 日向住吉 -(3.8)- 蓮ヶ池 -(2.7)- 宮崎神宮 -(2.5)- 宮崎 -(2.6)- 南宮崎 -(2.6)- 加納 -(2.7)- 清武 -(4.7)- 日向沓掛 -(5.5)- 田野 -(11.3)- 青井岳 -(9.8)- 山之口 -(2.9)- 餅原 -(3.6)- 三股 -(4.3)- 都城 -(2.5)- 西都城 -(2.8)- 五十市 -(4.2)- 財部 -(3.6)- 北俣 -(5.1)- 大隅大川原 -(5.3)- 北永野田 -(6.0)- 霧島神宮 -(4.5)- 南霧島(信) -(8.2)- 国分 -(2.6)- 隼人 -(6.9)- 加治木 -(1.7)- 錦江 -(2.2)- 帖佐 -(1.6)- 姶良 -(1.6)- 重富 -(7.0)- 竜ヶ水 -(4.8)- 仙巌園 -(2.1)- 鹿児島 -(3.2)- 鹿児島中央"},
+  {name:"長崎本線", type:"local", fareClass:"trunk", text:"鳥栖 -(2.9)- 新鳥栖 -(1.3)- 肥前麓 -(4.3)- 中原 -(4.6)- 吉野ヶ里公園 -(2.6)- 神埼 -(4.5)- 伊賀屋 -(4.8)- 佐賀 -(3.0)- 鍋島 -(1.8)- バルーンさが -(1.6)- 久保田 -(2.8)- 牛津 -(5.4)- 江北 -(5.1)- 肥前白石 -(4.7)- 肥前竜王 -(5.2)- 肥前鹿島 -(3.0)- 肥前浜 -(3.9)- 肥前七浦 -(2.1)- 肥前飯田 -(4.1)- 多良 -(7.9)- 肥前大浦 -(6.7)- 小長井 -(2.4)- 長里 -(2.9)- 湯江 -(3.3)- 小江 -(4.7)- 肥前長田 -(2.2)- 東諫早 -(2.6)- 諫早 -(2.8)- 西諫早 -(3.7)- 喜々津 -(2.5)- 市布 -(2.9)- 肥前古賀 -(2.5)- 現川 -(8.9)- 浦上 -(1.6)- 長崎"},
+  {name:"長崎本線（旧線）", type:"local", fareClass:"trunk", text:"喜々津 -(3.5)- 東園 -(3.7)- 大草 -(5.1)- 本川内 -(3.1)- 長与 -(1.0)- 高田 -(2.5)- 道ノ尾 -(1.7)- 西浦上 -(2.9)- 浦上"},
+  {name:"佐世保線", type:"local", fareClass:"trunk", text:"江北 -(5.1)- 大町 -(2.3)- 北方 -(4.0)- 高橋 -(2.3)- 武雄温泉 -(4.6)- 永尾 -(3.2)- 三間坂 -(4.2)- 上有田 -(2.5)- 有田 -(7.5)- 三河内 -(4.2)- 早岐 -(2.7)- 大塔 -(2.9)- 日宇 -(3.3)- 佐世保"},
+  {name:"大村線", type:"local", fareClass:"local", text:"早岐 -(4.7)- ハウステンボス -(0.9)- 南風崎 -(4.0)- 小串郷 -(4.0)- 川棚 -(6.0)- 彼杵 -(4.4)- 千綿 -(4.5)- 松原 -(2.6)- 大村車両基地 -(1.7)- 竹松 -(0.9)- 新大村 -(1.1)- 諏訪 -(1.4)- 大村 -(3.8)- 岩松 -(7.6)- 諫早"},
+  {name:"豊肥本線", type:"local", fareClass:"local", text:"熊本 -(2.7)- 平成 -(0.9)- 南熊本 -(1.6)- 新水前寺 -(0.6)- 水前寺 -(2.0)- 東海学園前 -(1.1)- 竜田口 -(4.0)- 武蔵塚 -(1.9)- 光の森 -(1.0)- 三里木 -(3.1)- 原水 -(3.7)- 肥後大津 -(4.6)- 瀬田 -(5.1)- 立野 -(7.9)- 赤水 -(2.4)- 市ノ川 -(3.8)- 内牧 -(3.5)- 阿蘇 -(1.3)- いこいの村 -(2.2)- 宮地 -(10.7)- 波野 -(4.9)- 滝水 -(6.2)- 豊後荻 -(9.7)- 玉来 -(3.1)- 豊後竹田 -(5.9)- 朝地 -(6.4)- 緒方 -(5.1)- 豊後清川 -(6.5)- 三重町 -(5.4)- 菅尾 -(7.9)- 犬飼 -(5.6)- 竹中 -(5.5)- 中判田 -(2.5)- 大分大学前 -(1.4)- 敷戸 -(2.7)- 滝尾 -(5.1)- 大分"},
+  {name:"久大本線", type:"local", fareClass:"local", text:"久留米 -(3.4)- 久留米高校前 -(1.5)- 南久留米 -(1.9)- 久留米大学前 -(1.2)- 御井 -(4.6)- 善導寺 -(3.1)- 筑後草野 -(5.1)- 田主丸 -(5.6)- 筑後吉井 -(3.6)- うきは -(3.0)- 筑後大石 -(6.1)- 夜明 -(6.1)- 光岡 -(2.4)- 日田 -(1.8)- 豊後三芳 -(5.9)- 豊後中川 -(4.2)- 天ヶ瀬 -(4.1)- 杉河内 -(4.2)- 北山田 -(5.4)- 豊後森 -(4.1)- 恵良 -(3.4)- 引治 -(2.4)- 豊後中村 -(5.1)- 野矢 -(10.9)- 由布院 -(3.4)- 南由布 -(7.1)- 湯平 -(4.9)- 庄内 -(3.6)- 天神山 -(1.5)- 小野屋 -(5.0)- 鬼瀬 -(3.1)- 向之原 -(4.0)- 豊後国分 -(2.2)- 賀来 -(2.7)- 南大分 -(2.3)- 古国府 -(2.6)- 大分"},
+
+  /* ===== 第2弾：JR九州 全ローカル線 ===== */
+  {name:"筑豊本線", type:"local", fareClass:"local", text:"若松 -(2.9)- 藤ノ木 -(1.7)- 奥洞海 -(1.7)- 二島 -(3.0)- 本城 -(1.5)- 折尾 -(2.7)- 東水巻 -(1.4)- 中間 -(1.5)- 筑前垣生 -(2.3)- 鞍手 -(2.5)- 筑前植木 -(1.6)- 新入 -(2.0)- 直方 -(2.7)- 勝野 -(3.8)- 小竹 -(3.4)- 鯰田 -(1.5)- 浦田 -(1.4)- 新飯塚 -(1.8)- 飯塚 -(2.9)- 天道 -(3.0)- 桂川 -(2.8)- 上穂波 -(3.1)- 筑前内野 -(10.2)- 筑前山家 -(4.7)- 原田"},
+  {name:"篠栗線", type:"local", fareClass:"trunk", text:"桂川 -(3.2)- 筑前大分 -(2.0)- 九郎原 -(5.0)- 城戸南蔵院前 -(1.5)- 筑前山手 -(3.1)- 篠栗 -(2.6)- 門松 -(2.0)- 長者原 -(0.7)- 原町 -(2.5)- 柚須 -(2.5)- 吉塚"},
+  {name:"香椎線", type:"local", fareClass:"local", text:"西戸崎 -(2.1)- 海ノ中道 -(4.4)- 雁ノ巣 -(0.9)- 奈多 -(1.8)- 和白 -(3.7)- 香椎 -(1.3)- 香椎神宮 -(0.6)- 舞松原 -(1.6)- 土井 -(1.8)- 伊賀 -(1.0)- 長者原 -(1.4)- 酒殿 -(1.3)- 須恵 -(1.2)- 須恵中央 -(1.0)- 新原 -(1.3)- 宇美"},
+  {name:"日田彦山線・BRT", type:"local", fareClass:"local", text:"城野 -(3.3)- 石田 -(1.8)- 志井公園 -(1.7)- 志井 -(2.2)- 石原町 -(3.3)- 呼野 -(5.8)- 採銅所 -(5.3)- 香春 -(1.6)- 一本松 -(2.4)- 田川伊田 -(2.6)- 田川後藤寺 -(2.2)- 池尻 -(2.5)- 豊前川崎 -(3.6)- 西添田 -(1.2)- 添田 -(2.1)- 歓遊舎ひこさん -(1.6)- 豊前桝田 -(4.0)- 彦山 -(7.9)- 筑前岩屋 -(4.2)- 大行司 -(2.0)- 宝珠山 -(1.6)- 大鶴 -(2.5)- 今山 -(3.3)- 夜明"},
+  {name:"後藤寺線", type:"local", fareClass:"local", text:"田川後藤寺 -(3.4)- 船尾 -(3.7)- 筑前庄内 -(1.2)- 下鴨生 -(1.9)- 上三緒 -(3.1)- 新飯塚"},
+  {name:"唐津線", type:"local", fareClass:"local", text:"久保田 -(5.1)- 小城 -(5.5)- 東多久 -(3.0)- 中多久 -(1.6)- 多久 -(5.6)- 厳木 -(2.5)- 岩屋 -(2.7)- 相知 -(4.1)- 本牟田部 -(2.8)- 山本 -(3.7)- 鬼塚 -(3.7)- 唐津 -(2.2)- 西唐津"},
+  /* 筑肥線 姪浜〜博多間は福岡市地下鉄のため接続しない */
+  {name:"筑肥線", type:"local", fareClass:"trunk", text:"姪浜 -(1.6)- 下山門 -(3.6)- 今宿 -(1.3)- 九大学研都市 -(1.6)- 周船寺 -(2.0)- 波多江 -(1.2)- 糸島高校前 -(1.4)- 筑前前原 -(1.6)- 美咲が丘 -(1.1)- 加布里 -(1.3)- 一貴山 -(3.4)- 筑前深江 -(3.2)- 大入 -(2.8)- 福吉 -(4.1)- 鹿家 -(5.2)- 浜崎 -(2.1)- 虹ノ松原 -(1.8)- 東唐津 -(1.6)- 和多田 -(1.7)- 唐津"},
+  {name:"筑肥線", type:"local", fareClass:"trunk", text:"山本 -(5.1)- 肥前久保 -(1.5)- 西相知 -(1.6)- 佐里 -(2.8)- 駒鳴 -(1.9)- 大川野 -(1.4)- 肥前長野 -(3.1)- 桃川 -(2.3)- 金石原 -(4.4)- 上伊万里 -(1.6)- 伊万里"},
+  {name:"三角線", type:"local", fareClass:"local", text:"宇土 -(4.0)- 緑川 -(3.2)- 住吉 -(4.2)- 肥後長浜 -(3.1)- 網田 -(3.9)- 赤瀬 -(1.2)- 石打ダム -(3.9)- 波多浦 -(2.1)- 三角"},
+  {name:"肥薩線", type:"local", fareClass:"local", text:"八代 -(5.2)- 段 -(5.8)- 坂本 -(3.4)- 葉木 -(2.4)- 鎌瀬 -(2.8)- 瀬戸石 -(3.9)- 海路 -(3.2)- 吉尾 -(3.1)- 白石 -(5.1)- 球泉洞 -(4.9)- 一勝地 -(2.6)- 那良口 -(2.9)- 渡 -(3.1)- 西人吉 -(3.4)- 人吉 -(10.4)- 大畑 -(9.5)- 矢岳 -(7.3)- 真幸 -(7.8)- 吉松 -(7.5)- 栗野 -(6.5)- 大隅横川 -(2.0)- 植村 -(3.7)- 霧島温泉 -(5.8)- 嘉例川 -(2.1)- 中福良 -(2.4)- 表木山 -(4.8)- 日当山 -(2.6)- 隼人"},
+  {name:"吉都線", type:"local", fareClass:"local", text:"吉松 -(2.6)- 鶴丸 -(2.4)- 京町温泉 -(4.6)- えびの -(3.4)- えびの上江 -(2.0)- えびの飯野 -(5.6)- 西小林 -(6.2)- 小林 -(4.0)- 広原 -(4.0)- 高原 -(4.6)- 日向前田 -(4.4)- 高崎新田 -(4.3)- 東高崎 -(2.9)- 万ヶ塚 -(3.5)- 谷頭 -(3.0)- 日向庄内 -(4.1)- 都城"},
+  {name:"指宿枕崎線", type:"local", fareClass:"local", text:"鹿児島中央 -(2.2)- 郡元 -(1.3)- 南鹿児島 -(1.4)- 宇宿 -(2.6)- 谷山 -(1.7)- 慈眼寺 -(2.1)- 坂之上 -(2.8)- 五位野 -(3.1)- 平川 -(3.4)- 瀬々串 -(3.4)- 中名 -(2.6)- 喜入 -(3.8)- 前之浜 -(4.6)- 生見 -(2.9)- 薩摩今和泉 -(2.8)- 宮ヶ浜 -(2.7)- 二月田 -(2.3)- 指宿 -(4.3)- 山川 -(4.2)- 大山 -(2.5)- 西大山 -(1.1)- 薩摩川尻 -(1.8)- 東開聞 -(1.4)- 開聞 -(1.8)- 入野 -(3.3)- 頴娃 -(1.6)- 西頴娃 -(2.7)- 御領 -(2.4)- 石垣 -(1.4)- 水成川 -(1.8)- 頴娃大川 -(2.1)- 松ヶ浦 -(1.8)- 薩摩塩屋 -(2.0)- 白沢 -(2.5)- 薩摩板敷 -(3.4)- 枕崎"},
+  {name:"日南線", type:"local", fareClass:"local", text:"南宮崎 -(2.0)- 田吉 -(2.2)- 南方 -(3.3)- 木花 -(1.5)- 運動公園 -(1.2)- 曽山寺 -(1.2)- 子供の国 -(1.3)- 青島 -(1.1)- 折生迫 -(3.7)- 内海 -(2.4)- 小内海 -(3.4)- 伊比井 -(9.2)- 北郷 -(4.6)- 内之田 -(2.7)- 飫肥 -(4.0)- 日南 -(2.2)- 油津 -(4.3)- 大堂津 -(2.7)- 南郷 -(3.1)- 谷之口 -(4.4)- 榎原 -(8.1)- 日向大束 -(3.2)- 日向北方 -(2.6)- 串間 -(2.8)- 福島今町 -(2.4)- 福島高松 -(4.9)- 大隅夏井 -(4.4)- 志布志"},
+  {name:"宮崎空港線", type:"local", fareClass:"trunk", text:"田吉 -(1.4)- 宮崎空港"}
+
+  /* ===== 第3弾以降のデータは、ここに要素を追記してください ===== */
+];
+
+/* 新幹線駅と同一名称の在来線駅との徒歩連絡（0.0km） */
+var TRANSFERS = [
+  ["博多(新幹線)","博多"],["新鳥栖(新幹線)","新鳥栖"],["久留米(新幹線)","久留米"],
+  ["筑後船小屋(新幹線)","筑後船小屋"],["熊本(新幹線)","熊本"],["新八代(新幹線)","新八代"],
+  ["川内(新幹線)","川内"],["鹿児島中央(新幹線)","鹿児島中央"],
+  ["小倉(新幹線)","小倉"],["新下関(新幹線)","新下関"],["厚狭(新幹線)","厚狭"],
+  ["新山口(新幹線)","新山口"],["徳山(新幹線)","徳山"]
+];
+
+/* ひらがな検索用の読み（主要駅を中心に収録。追記可能） */
+var READINGS = {
+"門司港":"もじこう","門司":"もじ","小森江":"こもりえ","小倉":"こくら","西小倉":"にしこくら","九州工大前":"きゅうしゅうこうだいまえ","戸畑":"とばた","枝光":"えだみつ","スペースワールド":"すぺーすわーるど","八幡":"やはた","黒崎":"くろさき","陣原":"じんのはる","折尾":"おりお","水巻":"みずまき","遠賀川":"おんががわ","海老津":"えびつ","教育大前":"きょういくだいまえ","赤間":"あかま","東郷":"とうごう","東福間":"ひがしふくま","福間":"ふくま","千鳥":"ちどり","古賀":"こが","ししぶ":"ししぶ","新宮中央":"しんぐうちゅうおう","福工大前":"ふっこうだいまえ","九産大前":"きゅうさんだいまえ","香椎":"かしい","千早":"ちはや","箱崎":"はこざき","吉塚":"よしづか","博多":"はかた","竹下":"たけした","笹原":"ささばる","南福岡":"みなみふくおか","春日":"かすが","大野城":"おおのじょう","水城":"みずき","都府楼南":"とふろうみなみ","二日市":"ふつかいち","天拝山":"てんぱいざん","原田":"はるだ","けやき台":"けやきだい","基山":"きやま","弥生が丘":"やよいがおか","田代":"たしろ","鳥栖":"とす","肥前旭":"ひぜんあさひ","久留米":"くるめ","荒木":"あらき","西牟田":"にしむた","羽犬塚":"はいぬづか","筑後船小屋":"ちくごふなごや","瀬高":"せたか","南瀬高":"みなみせたか","渡瀬":"わたぜ","吉野":"よしの","銀水":"ぎんすい","大牟田":"おおむた","荒尾":"あらお","南荒尾":"みなみあらお","長洲":"ながす","大野下":"おおのしも","玉名":"たまな","肥後伊倉":"ひごいくら","木葉":"このは","田原坂":"たばるざか","植木":"うえき","西里":"にしざと","崇城大学前":"そうじょうだいがくまえ","上熊本":"かみくまもと","熊本":"くまもと","西熊本":"にしくまもと","川尻":"かわしり","富合":"とみあい","宇土":"うと","松橋":"まつばせ","小川":"おがわ","有佐":"ありさ","千丁":"せんちょう","新八代":"しんやつしろ","八代":"やつしろ",
+"川内":"せんだい","隈之城":"くまのじょう","木場茶屋":"こばちゃや","串木野":"くしきの","神村学園前":"かみむらがくえんまえ","市来":"いちき","湯之元":"ゆのもと","東市来":"ひがしいちき","伊集院":"いじゅういん","薩摩松元":"さつままつもと","上伊集院":"かみいじゅういん","広木":"ひろき","鹿児島中央":"かごしまちゅうおう",
+"新鳥栖":"しんとす","新大牟田":"しんおおむた","新玉名":"しんたまな","新水俣":"しんみなまた","出水":"いずみ",
+"下関":"しものせき","幡生":"はたぶ","新下関":"しんしものせき","長府":"ちょうふ","小月":"おづき","埴生":"はぶ","厚狭":"あさ","小野田":"おのだ","宇部":"うべ","厚東":"ことう","本由良":"もとゆら","嘉川":"かがわ","新山口":"しんやまぐち","四辻":"よつつじ","大道":"だいどう","防府":"ほうふ","富海":"とのみ","戸田":"へた","福川":"ふくがわ","新南陽":"しんなんよう","徳山":"とくやま",
+"南小倉":"みなみこくら","城野":"じょうの","安部山公園":"あべやまこうえん","下曽根":"しもそね","朽網":"くさみ","苅田":"かんだ","小波瀬西工大前":"おばせにしこうだいまえ","行橋":"ゆくはし","南行橋":"みなみゆくはし","新田原":"しんでんばる","築城":"ついき","椎田":"しいだ","豊前松江":"ぶぜんしょうえ","宇島":"うのしま","三毛門":"みけかど","吉富":"よしとみ","中津":"なかつ","東中津":"ひがしなかつ","今津":"いまづ","天津":"あまつ","柳ヶ浦":"やなぎがうら","豊前善光寺":"ぶぜんぜんこうじ","宇佐":"うさ","西屋敷":"にしやしき","立石":"たていし","中山香":"なかやまが","杵築":"きつき","大神":"おおが","日出":"ひじ","暘谷":"ようこく","豊後豊岡":"ぶんごとよおか","亀川":"かめがわ","別府大学":"べっぷだいがく","別府":"べっぷ","東別府":"ひがしべっぷ","西大分":"にしおおいた","大分":"おおいた","牧":"まき","高城":"たかじょう","鶴崎":"つるさき","大在":"おおざい","坂ノ市":"さかのいち","幸崎":"こうざき","佐志生":"さしう","下ノ江":"したのえ","熊崎":"くまさき","上臼杵":"かみうすき","臼杵":"うすき","津久見":"つくみ","日代":"ひしろ","浅海井":"あざむい","狩生":"かりう","海崎":"かいざき","佐伯":"さいき","上岡":"かみおか","直見":"なおみ","直川":"なおかわ","重岡":"しげおか","宗太郎":"そうたろう","市棚":"いちたな","北川":"きたがわ","日向長井":"ひゅうがながい","北延岡":"きたのべおか","延岡":"のべおか","南延岡":"みなみのべおか","旭ヶ丘":"あさひがおか","土々呂":"ととろ","門川":"かどがわ","日向市":"ひゅうがし","財光寺":"ざいこうじ","南日向":"みなみひゅうが","美々津":"みみつ","東都農":"ひがしつの","都農":"つの","川南":"かわみなみ","高鍋":"たかなべ","日向新富":"ひゅうがしんとみ","佐土原":"さどわら","日向住吉":"ひゅうがすみよし","蓮ヶ池":"はすがいけ","宮崎神宮":"みやざきじんぐう","宮崎":"みやざき","南宮崎":"みなみみやざき","加納":"かのう","清武":"きよたけ","日向沓掛":"ひゅうがくつかけ","田野":"たの","青井岳":"あおいだけ","山之口":"やまのくち","餅原":"もちばる","三股":"みまた","都城":"みやこのじょう","西都城":"にしみやこのじょう","五十市":"いそいち","財部":"たからべ","北俣":"きたまた","大隅大川原":"おおすみおおかわら","北永野田":"きたながのだ","霧島神宮":"きりしまじんぐう","南霧島":"みなみきりしま","国分":"こくぶ","隼人":"はやと","加治木":"かじき","錦江":"きんこう","帖佐":"ちょうさ","姶良":"あいら","重富":"しげとみ","竜ヶ水":"りゅうがみず","仙巌園":"せんがんえん","鹿児島":"かごしま",
+"肥前麓":"ひぜんふもと","中原":"なかばる","吉野ヶ里公園":"よしのがりこうえん","神埼":"かんざき","伊賀屋":"いがや","佐賀":"さが","鍋島":"なべしま","バルーンさが":"ばるーんさが","久保田":"くぼた","牛津":"うしづ","江北":"こうほく","肥前白石":"ひぜんしろいし","肥前竜王":"ひぜんりゅうおう","肥前鹿島":"ひぜんかしま","肥前浜":"ひぜんはま","肥前七浦":"ひぜんななうら","肥前飯田":"ひぜんいいだ","多良":"たら","肥前大浦":"ひぜんおおうら","小長井":"こながい","長里":"ながさと","湯江":"ゆえ","小江":"こえ","肥前長田":"ひぜんながた","東諫早":"ひがしいさはや","諫早":"いさはや","西諫早":"にしいさはや","喜々津":"ききつ","市布":"いちぬの","肥前古賀":"ひぜんこが","現川":"うつつがわ","浦上":"うらかみ","長崎":"ながさき","東園":"ひがしその","大草":"おおくさ","本川内":"ほんかわち","長与":"ながよ","高田":"こうだ","道ノ尾":"みちのお","西浦上":"にしうらかみ","大町":"おおまち","北方":"きたがた","高橋":"たかはし","武雄温泉":"たけおおんせん","永尾":"ながお","三間坂":"みまさか","上有田":"かみありた","有田":"ありた","三河内":"みかわち","早岐":"はいき","大塔":"だいとう","日宇":"ひう","佐世保":"させぼ","ハウステンボス":"はうすてんぼす","南風崎":"はえのさき","小串郷":"こぐしごう","川棚":"かわたな","彼杵":"そのぎ","千綿":"ちわた","松原":"まつばら","竹松":"たけまつ","新大村":"しんおおむら","諏訪":"すわ","大村":"おおむら","岩松":"いわまつ",
+"平成":"へいせい","南熊本":"みなみくまもと","新水前寺":"しんすいぜんじ","水前寺":"すいぜんじ","東海学園前":"とうかいがくえんまえ","竜田口":"たつたぐち","武蔵塚":"むさしづか","光の森":"ひかりのもり","三里木":"さんりぎ","原水":"はるみず","肥後大津":"ひごおおづ","瀬田":"せた","立野":"たての","赤水":"あかみず","市ノ川":"いちのかわ","内牧":"うちのまき","阿蘇":"あそ","いこいの村":"いこいのむら","宮地":"みやじ","波野":"なみの","滝水":"たきみず","豊後荻":"ぶんごおぎ","玉来":"たまらい","豊後竹田":"ぶんごたけた","朝地":"あさじ","緒方":"おがた","豊後清川":"ぶんごきよかわ","三重町":"みえまち","菅尾":"すがお","犬飼":"いぬかい","竹中":"たけなか","中判田":"なかはんだ","大分大学前":"おおいただいがくまえ","敷戸":"しきど","滝尾":"たきお",
+"久留米高校前":"くるめこうこうまえ","南久留米":"みなみくるめ","久留米大学前":"くるめだいがくまえ","御井":"みい","善導寺":"ぜんどうじ","筑後草野":"ちくごくさの","田主丸":"たぬしまる","筑後吉井":"ちくごよしい","うきは":"うきは","筑後大石":"ちくごおおいし","夜明":"よあけ","光岡":"てるおか","日田":"ひた","豊後三芳":"ぶんごみよし","豊後中川":"ぶんごなかがわ","天ヶ瀬":"あまがせ","杉河内":"すぎかわち","北山田":"きたやまだ","豊後森":"ぶんごもり","恵良":"えら","引治":"ひきじ","豊後中村":"ぶんごなかむら","野矢":"のや","由布院":"ゆふいん","南由布":"みなみゆふ","湯平":"ゆのひら","庄内":"しょうない","天神山":"てんじんやま","小野屋":"おのや","鬼瀬":"きせ","向之原":"むかいのはる","豊後国分":"ぶんごこくぶ","賀来":"かく","南大分":"みなみおおいた","古国府":"ふるごう",
+"若松":"わかまつ","藤ノ木":"ふじのき","奥洞海":"おくどうかい","二島":"ふたじま","本城":"ほんじょう","東水巻":"ひがしみずまき","中間":"なかま","筑前垣生":"ちくぜんはぶ","鞍手":"くらて","筑前植木":"ちくぜんうえき","新入":"しんにゅう","直方":"のおがた","勝野":"かつの","小竹":"こたけ","鯰田":"なまずた","浦田":"うらた","新飯塚":"しんいいづか","飯塚":"いいづか","天道":"てんとう","桂川":"けいせん","上穂波":"かみほなみ","筑前内野":"ちくぜんうちの","筑前山家":"ちくぜんやまえ","筑前大分":"ちくぜんだいぶ","九郎原":"くろうばる","城戸南蔵院前":"きどなんぞういんまえ","筑前山手":"ちくぜんやまて","篠栗":"ささぐり","門松":"かどまつ","長者原":"ちょうじゃばる","原町":"はるまち","柚須":"ゆす",
+"西戸崎":"さいとざき","海ノ中道":"うみのなかみち","雁ノ巣":"がんのす","奈多":"なた","和白":"わじろ","香椎神宮":"かしいじんぐう","舞松原":"まいまつばら","土井":"どい","伊賀":"いが","酒殿":"さかど","須恵":"すえ","須恵中央":"すえちゅうおう","新原":"しんばる","宇美":"うみ",
+"石田":"いしだ","志井公園":"しいこうえん","志井":"しい","石原町":"いしはらまち","呼野":"よぶの","採銅所":"さいどうしょ","香春":"かわら","一本松":"いっぽんまつ","田川伊田":"たがわいた","田川後藤寺":"たがわごとうじ","池尻":"いけじり","豊前川崎":"ぶぜんかわさき","西添田":"にしそえだ","添田":"そえだ","歓遊舎ひこさん":"かんゆうしゃひこさん","豊前桝田":"ぶぜんますだ","彦山":"ひこさん","筑前岩屋":"ちくぜんいわや","大行司":"だいぎょうじ","宝珠山":"ほうしゅやま","今山":"いまやま",
+"船尾":"ふなお","筑前庄内":"ちくぜんしょうない","下鴨生":"しもかもお","上三緒":"かみみお",
+"小城":"おぎ","東多久":"ひがしたく","中多久":"なかたく","多久":"たく","厳木":"きゅうらぎ","岩屋":"いわや","相知":"おうち","本牟田部":"ほんむたべ","山本":"やまもと","鬼塚":"おにづか","唐津":"からつ","西唐津":"にしからつ",
+"姪浜":"めいのはま","下山門":"しもやまと","今宿":"いまじゅく","九大学研都市":"きゅうだいがっけんとし","周船寺":"すせんじ","波多江":"はたえ","糸島高校前":"いとしまこうこうまえ","筑前前原":"ちくぜんまえばる","美咲が丘":"みさきがおか","加布里":"かふり","一貴山":"いきさん","筑前深江":"ちくぜんふかえ","大入":"だいにゅう","福吉":"ふくよし","鹿家":"しかか","浜崎":"はまさき","虹ノ松原":"にじのまつばら","東唐津":"ひがしからつ","和多田":"わただ","肥前久保":"ひぜんくぼ","西相知":"にしおうち","佐里":"さり","駒鳴":"こまなき","大川野":"おおかわの","肥前長野":"ひぜんながの","桃川":"ももかわ","金石原":"かないしばる","上伊万里":"かみいまり","伊万里":"いまり",
+"緑川":"みどりかわ","住吉":"すみよし","肥後長浜":"ひごながはま","網田":"おうだ","赤瀬":"あかせ","石打ダム":"いしうちだむ","波多浦":"はたうら","三角":"みすみ",
+"段":"だん","坂本":"さかもと","葉木":"はき","鎌瀬":"かませ","瀬戸石":"せといし","海路":"かいじ","吉尾":"よしお","白石":"しらいし","球泉洞":"きゅうせんどう","一勝地":"いっしょうち","那良口":"ならぐち","渡":"わたり","西人吉":"にしひとよし","人吉":"ひとよし","大畑":"おこば","矢岳":"やたけ","真幸":"まさき","吉松":"よしまつ","栗野":"くりの","大隅横川":"おおすみよこがわ","植村":"うえむら","霧島温泉":"きりしまおんせん","嘉例川":"かれいがわ","中福良":"なかふくら","表木山":"ひょうきやま","日当山":"ひなたやま",
+"鶴丸":"つるまる","京町温泉":"きょうまちおんせん","えびの":"えびの","えびの上江":"えびのうわえ","えびの飯野":"えびのいいの","西小林":"にしこばやし","小林":"こばやし","広原":"ひろはら","高原":"たかはる","日向前田":"ひゅうがまえだ","高崎新田":"たかさきしんでん","東高崎":"ひがしたかさき","万ヶ塚":"まんがつか","谷頭":"たにがしら","日向庄内":"ひゅうがしょうない",
+"郡元":"こおりもと","南鹿児島":"みなみかごしま","宇宿":"うすき","谷山":"たにやま","慈眼寺":"じげんじ","坂之上":"さかのうえ","五位野":"ごいの","平川":"ひらかわ","瀬々串":"せせくし","中名":"なかみょう","喜入":"きいれ","前之浜":"まえのはま","生見":"ぬくみ","薩摩今和泉":"さつまいまいずみ","宮ヶ浜":"みやがはま","二月田":"にがつでん","指宿":"いぶすき","山川":"やまがわ","大山":"おおやま","西大山":"にしおおやま","薩摩川尻":"さつまかわしり","東開聞":"ひがしかいもん","開聞":"かいもん","入野":"いりの","頴娃":"えい","西頴娃":"にしえい","御領":"ごりょう","石垣":"いしがき","水成川":"みずなりかわ","頴娃大川":"えいおおかわ","松ヶ浦":"まつがうら","薩摩塩屋":"さつましおや","白沢":"しらさわ","薩摩板敷":"さつまいたしき","枕崎":"まくらざき",
+"田吉":"たよし","南方":"みなみかた","木花":"きばな","運動公園":"うんどうこうえん","曽山寺":"そさんじ","子供の国":"こどものくに","青島":"あおしま","折生迫":"おりうざこ","内海":"うちうみ","小内海":"こうちうみ","伊比井":"いびい","北郷":"きたごう","内之田":"うちのだ","飫肥":"おび","日南":"にちなん","油津":"あぶらつ","大堂津":"おおどうつ","南郷":"なんごう","谷之口":"たにのくち","榎原":"よわら","日向大束":"ひゅうがおおつか","日向北方":"ひゅうがきたかた","串間":"くしま","福島今町":"ふくしまいままち","福島高松":"ふくしまたかまつ","大隅夏井":"おおすみなつい","志布志":"しぶし","宮崎空港":"みやざきくうこう","大鶴":"おおつる","大村車両基地":"おおむらしゃりょうきち","豊前長洲":"ぶぜんながす"
+};
+
+/* =====================================================================
+   運賃表（2025年4月改定後のJR九州運賃・本州3社基準額・JR九州加算額）
+   出典：JR西日本「きっぷのルール」G表（JR九州内）・H表/I表（特定運賃）・
+   A表（JR東海・JR西日本内幹線＝基準額）・L表（JR九州内加算額）
+   区分は運賃計算キロ（1km未満切り上げ）の上限で表します。
+   ===================================================================== */
+var FARE_BAND_LIMITS = [3,6,10,15,20,25,30,35,40,45,50,60,70,80,90,100,
+  120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600,
+  640,680,720,760,800,840,880,920,960,1000];
+/* JR九州内 普通運賃（G表） */
+var KYUSHU_FARES = [200,240,270,340,450,560,660,760,870,990,1090,1300,1510,1730,1930,2130,
+  2420,2860,3300,3740,4180,4510,4950,5390,5830,6270,6600,6820,7150,7480,7700,8030,8250,8580,8800,9130,9460,9680,10010,10230,10560,
+  10890,11110,11440,11770,12100,12430,12650,12980,13310,13640];
+/* JR東海・JR西日本内 幹線普通運賃（A表）＝会社またがりの基準額 */
+var BASE_FARES = [150,190,200,240,330,420,510,590,680,770,860,990,1170,1340,1520,1690,
+  1980,2310,2640,3080,3410,3740,4070,4510,4840,5170,5500,5720,6050,6380,6600,6930,7150,7480,7700,8030,8360,8580,8910,9130,9460,
+  9680,10010,10230,10560,10890,11110,11440,11770,12100,12430];
+/* JR九州内 加算額（L表）：JR九州区間の運賃計算キロに対する加算額 */
+var ADDITION_LIMITS = [3,6,10,15,20,25,30,35,40,45,50,60,70,80,90,100,120,140,160,180,200,220,260,280,99999];
+var ADDITION_VALUES = [50,50,70,100,120,140,150,170,190,220,230,310,340,390,410,440,440,550,660,660,770,770,880,990,1100];
+/* JR九州内 地方交通線のみの特定運賃（H表）
+   [擬制キロ（切り上げ）, 営業キロ（切り上げ、nullは条件なし）, 特定運賃] */
+var SPECIFIC_LOCAL = [
+  [4,3,210],[11,null,320],[16,null,360],[17,15,360],[21,null,470],[22,null,470],
+  [26,23,580],[31,28,700],[36,32,840],[41,37,940],[46,41,1070],[51,46,1170],
+  [61,55,1380],[71,64,1610],[81,73,1730],[91,82,1950],[101,91,2130],[121,null,2670],
+  [141,128,3150],[161,146,3580],[181,164,4120]
+];
+/* JR九州内 幹線と地方交通線を連続して利用する場合の特定運賃（I表）
+   [運賃計算キロ（切り上げ）, 営業キロ（切り上げ）, 特定運賃] */
+var SPECIFIC_MIXED = [[4,3,210],[11,10,320]];
+
+var MAJOR_STATIONS = ["博多","小倉","熊本","鹿児島中央","大分","長崎","宮崎","佐賀"];
+/* JR九州版：出発駅は九州内の駅だけを選べるようにする。
+   下関を含む九州外（山口県側）の駅データ自体は裏で保持し、
+   目的地や候補駅としては従来どおり表示する（将来の山陽エリア版で
+   山陽から九州へ向けた検索に対応するため、データは削除しない）。 */
+var OUTSIDE_KYUSHU_STATIONS = ["下関","幡生","新下関","長府","小月","埴生","厚狭",
+  "小野田","宇部","厚東","本由良","嘉川","新山口","四辻","大道","防府","富海",
+  "戸田","福川","新南陽","徳山"];
+function isKyushuOriginStation(name){
+  return OUTSIDE_KYUSHU_STATIONS.indexOf(displayName(name)) === -1;
+}
+var THRESHOLD_KM = 100.0;
+/* 「あとちょっと足せば遠くまで行ける」提示の境界線（円）。
+   共通ルールとして、目的地までの通常運賃が「割引後運賃−この額」以上で
+   割引後運賃未満の場合（同額の場合を含みます）に候補を表示します。
+   通常運賃が「割引後運賃−この額」未満の場合は候補を出さず、
+   「そのまま目的地まで買うのがよい」だけを表示します。
+   割引後運賃は検索ごとに決まるため、境界の金額も運賃帯ごとに変わります。
+   境界線を調整する場合は、この値だけを変更してください。
+   この基準額は判定専用で、画面には表示しません。 */
+var EXTRA_FARE_LIMIT_YEN = 200;
+var EPS = 1e-6;
+
+/* ---------- グラフ構築 ---------- */
+var adjacency = {};
+var stationSet = {};
+
+function companyOf(line, a, b){
+  /* 山陽新幹線はJR西日本。山陽本線は下関〜門司間がJR九州、それ以東がJR西日本。
+     それ以外（九州新幹線を含む）はJR九州。 */
+  if(line === "山陽新幹線") return "west";
+  if(line === "山陽本線"){
+    var pair = [a,b].sort().join("|");
+    return pair === "下関|門司" ? "kyushu" : "west";
+  }
+  return "kyushu";
+}
+function addEdge(a, b, km, line, type, fareClass){
+  if(!adjacency[a]) adjacency[a] = [];
+  if(!adjacency[b]) adjacency[b] = [];
+  var duplicate = adjacency[a].some(function(e){ return e.to === b && e.km === km; });
+  if(duplicate){ stationSet[a] = true; stationSet[b] = true; return; }
+  var company = type === "transfer" ? "kyushu" : companyOf(line, a, b);
+  adjacency[a].push({to:b, km:km, line:line, type:type, fareClass:fareClass, company:company});
+  adjacency[b].push({to:a, km:km, line:line, type:type, fareClass:fareClass, company:company});
+  stationSet[a] = true; stationSet[b] = true;
+}
+function parseLine(line){
+  var parts = line.text.split(/\s*-\(([\d.]+)\)-\s*/);
+  for(var i=0;i+2<parts.length;i+=2){
+    addEdge(parts[i].trim(), parts[i+2].trim(), parseFloat(parts[i+1]), line.name, line.type, line.fareClass);
+  }
+}
+LINES.forEach(parseLine);
+TRANSFERS.forEach(function(pair){ addEdge(pair[0], pair[1], 0, "徒歩連絡", "transfer", "trunk"); });
+var ALL_STATIONS = Object.keys(stationSet).sort(function(a,b){ return a.localeCompare(b,"ja"); });
+
+function displayName(name){ return name.replace(/\(新幹線\)$/,"").replace(/\(信\)$/,""); }
+function isShinkansenStation(name){ return /\(新幹線\)$/.test(name); }
+function isSignalStation(name){ return /\(信\)$/.test(name); }
+function readingOf(name){ return READINGS[displayName(name)] || ""; }
+function round1(x){ return Math.round(x * 10) / 10; }
+function ceilKm(x){ return Math.ceil(x - 1e-9); }
+function yen(n){ return n.toLocaleString("ja-JP") + "円"; }
+function kmText(km){ return round1(km).toFixed(1) + "km"; }
+function discountedFare(normal){
+  /* 5割引。5円の端数は切り捨て（例：2,550円 → 1,270円） */
+  return Math.floor((normal / 2) / 10) * 10;
+}
+
+/* ---------- 経路オブジェクト ---------- */
+function emptyPath(start){
+  return {stations:[start], lines:[], types:[], kms:[], fareClasses:[], companies:[]};
+}
+function appendEdge(path, edge){
+  return {
+    stations: path.stations.concat([edge.to]),
+    lines: path.lines.concat([edge.line]),
+    types: path.types.concat([edge.type]),
+    kms: path.kms.concat([edge.km]),
+    fareClasses: path.fareClasses.concat([edge.fareClass]),
+    companies: path.companies.concat([edge.company])
+  };
+}
+function concatPaths(base, ext){
+  /* ext.stations[0] は base の終点と同じ駅（徒歩連絡の相手駅の場合もある） */
+  var result = {
+    stations: base.stations.slice(), lines: base.lines.slice(), types: base.types.slice(),
+    kms: base.kms.slice(), fareClasses: base.fareClasses.slice(), companies: base.companies.slice()
+  };
+  for(var i=0;i<ext.lines.length;i++){
+    result.stations.push(ext.stations[i+1]);
+    result.lines.push(ext.lines[i]);
+    result.types.push(ext.types[i]);
+    result.kms.push(ext.kms[i]);
+    result.fareClasses.push(ext.fareClasses[i]);
+    result.companies.push(ext.companies[i]);
+  }
+  return result;
+}
+function pathOperatingKm(path){
+  var sum = 0;
+  path.kms.forEach(function(km){ sum += km; });
+  return round1(sum);
+}
+function pathUsesShinkansen(path){ return path.types.indexOf("shinkansen") !== -1; }
+function lastNonTransferLine(path){
+  for(var i=path.lines.length-1;i>=0;i--){
+    if(path.types[i] !== "transfer") return path.lines[i];
+  }
+  return null;
+}
+function lastNonTransferType(path){
+  for(var i=path.types.length-1;i>=0;i--){
+    if(path.types[i] !== "transfer") return path.types[i];
+  }
+  return null;
+}
+function hasDuplicateDisplay(path){
+  /* 徒歩連絡で隣り合う同名駅（博多／博多(新幹線)など）は許容し、
+     それ以外の同名駅の再訪（後戻り・復乗）がある経路を除く */
+  var seen = {};
+  for(var i=0;i<path.stations.length;i++){
+    var name = displayName(path.stations[i]);
+    if(seen[name] !== undefined && seen[name] < i - 1) return true;
+    if(seen[name] === undefined) seen[name] = i;
+    else seen[name] = i;
+  }
+  return false;
+}
+
+/* ---------- ダイクストラ法（最短営業キロ） ---------- */
+function dijkstra(start, allowedTypes, opts){
+  opts = opts || {};
+  var requireShinkansen = !!opts.requireShinkansen;
+  var forbiddenNames = opts.forbiddenNames || {};
+  var forbidStartRevisit = !!opts.forbidStartRevisit;
+  var startDisplay = displayName(start);
+  function keyOf(station, usedShink){ return station + "|" + (usedShink ? "1" : "0"); }
+  var dist = {}, score = {}, prev = {}, stationOf = {};
+  var startKey = keyOf(start, false);
+  dist[startKey] = 0; score[startKey] = 0; stationOf[startKey] = start;
+  var queue = [{key:startKey, station:start, usedShink:false, d:0, score:0}];
+  while(queue.length){
+    var bestIdx = 0;
+    for(var i=1;i<queue.length;i++){
+      if(queue[i].d < queue[bestIdx].d - EPS ||
+         (Math.abs(queue[i].d - queue[bestIdx].d) <= EPS && queue[i].score > queue[bestIdx].score)){
+        bestIdx = i;
+      }
+    }
+    var cur = queue.splice(bestIdx,1)[0];
+    if(cur.d > dist[cur.key] + EPS) continue;
+    if(Math.abs(cur.d - dist[cur.key]) <= EPS && cur.score < score[cur.key] - EPS) continue;
+    var edges = adjacency[cur.station] || [];
+    for(var j=0;j<edges.length;j++){
+      var e = edges[j];
+      if(allowedTypes.indexOf(e.type) === -1) continue;
+      var disp = displayName(e.to);
+      if(forbiddenNames[disp] && disp !== startDisplay) continue;
+      /* 出発駅へ戻ってから進む経路は、後戻り判定の距離に使わない
+         （出発直後の新幹線駅への徒歩連絡だけは許す） */
+      if(forbidStartRevisit && disp === startDisplay && cur.d > EPS) continue;
+      var usedShink = cur.usedShink || e.type === "shinkansen";
+      var nd = cur.d + e.km;
+      var nScore = cur.score + (e.type === "shinkansen" ? e.km : 0);
+      var nKey = keyOf(e.to, usedShink);
+      if(dist[nKey] === undefined || nd < dist[nKey] - EPS ||
+         (Math.abs(nd - dist[nKey]) <= EPS && nScore > score[nKey] + EPS)){
+        dist[nKey] = nd; score[nKey] = nScore; stationOf[nKey] = e.to;
+        prev[nKey] = {fromKey:cur.key, fromStation:cur.station, edge:e};
+        queue.push({key:nKey, station:e.to, usedShink:usedShink, d:nd, score:nScore});
+      }
+    }
+  }
+  function buildPathTo(station, usedShink){
+    var key = keyOf(station, usedShink);
+    if(dist[key] === undefined) return null;
+    var revEdges = [], curKey = key, guard = 0;
+    while(prev[curKey] && guard++ < 3000){
+      revEdges.unshift(prev[curKey].edge);
+      curKey = prev[curKey].fromKey;
+    }
+    var path = emptyPath(stationOf[curKey]);
+    revEdges.forEach(function(e){ path = appendEdge(path, e); });
+    return path;
+  }
+  return {dist:dist, prev:prev, stationOf:stationOf, keyOf:keyOf, buildPathTo:buildPathTo,
+          requireShinkansen:requireShinkansen};
+}
+function shortestRoute(start, goal, mode){
+  var allowed = mode === "local" ? ["local"] : ["local","shinkansen","transfer"];
+  var res = dijkstra(start, allowed, {requireShinkansen: mode === "shinkansen"});
+  var candidates = mode === "shinkansen" ? [true] : [false, true];
+  var best = null;
+  candidates.forEach(function(used){
+    var key = res.keyOf(goal, used);
+    if(res.dist[key] === undefined) return;
+    if(!best || res.dist[key] < best.d - EPS) best = {d:res.dist[key], used:used};
+  });
+  if(!best) return null;
+  var path = res.buildPathTo(goal, best.used);
+  if(!path || hasDuplicateDisplay(path)) return null;
+  if(mode === "shinkansen" && !pathUsesShinkansen(path)) return null;
+  return path;
+}
+
+/* ---------- 運賃計算 ---------- */
+function fareFromTable(values, kmCeil){
+  for(var i=0;i<FARE_BAND_LIMITS.length;i++){
+    if(kmCeil <= FARE_BAND_LIMITS[i]) return values[i];
+  }
+  /* 1,000km超は40kmごとに330円を加算する目安 */
+  return values[values.length-1] + Math.ceil((kmCeil - 1000) / 40) * 330;
+}
+function bandText(kmCeil){
+  var low = 1;
+  for(var i=0;i<FARE_BAND_LIMITS.length;i++){
+    if(kmCeil <= FARE_BAND_LIMITS[i]) return low + "〜" + FARE_BAND_LIMITS[i] + "km";
+    low = FARE_BAND_LIMITS[i] + 1;
+  }
+  return "1,001km以上";
+}
+function additionFare(kyushuKmCeil){
+  for(var i=0;i<ADDITION_LIMITS.length;i++){
+    if(kyushuKmCeil <= ADDITION_LIMITS[i]) return ADDITION_VALUES[i];
+  }
+  return ADDITION_VALUES[ADDITION_VALUES.length-1];
+}
+function subPath(path, fromIdx, toIdx){
+  /* stations[fromIdx] から stations[toIdx] までの部分経路 */
+  return {
+    stations: path.stations.slice(fromIdx, toIdx + 1),
+    lines: path.lines.slice(fromIdx, toIdx),
+    types: path.types.slice(fromIdx, toIdx),
+    kms: path.kms.slice(fromIdx, toIdx),
+    fareClasses: path.fareClasses.slice(fromIdx, toIdx),
+    companies: path.companies.slice(fromIdx, toIdx)
+  };
+}
+function splitPoints(path){
+  /* 新下関〜博多間で新幹線と在来線を直接乗り継ぐ場合の打ち切り駅（規則第68条）。
+     新幹線駅と在来線駅の徒歩連絡を挟む乗り継ぎも対象にする。 */
+  var points = [];
+  for(var i=1;i<path.stations.length-1;i++){
+    var station = displayName(path.stations[i]);
+    if(["新下関","小倉","博多"].indexOf(station) === -1) continue;
+    /* 駅 i の前後にある徒歩連絡以外の区間を探す */
+    var prevIdx = i - 1;
+    while(prevIdx >= 0 && path.types[prevIdx] === "transfer") prevIdx--;
+    var nextIdx = i;
+    while(nextIdx < path.types.length && path.types[nextIdx] === "transfer") nextIdx++;
+    if(prevIdx < 0 || nextIdx >= path.types.length) continue;
+    var prevType = path.types[prevIdx], nextType = path.types[nextIdx];
+    var prevLine = path.lines[prevIdx], nextLine = path.lines[nextIdx];
+    var shinkLine = prevType === "shinkansen" ? prevLine : (nextType === "shinkansen" ? nextLine : null);
+    var localLine = prevType === "local" ? prevLine : (nextType === "local" ? nextLine : null);
+    if(shinkLine !== "山陽新幹線") continue;
+    if(localLine !== "山陽本線" && localLine !== "鹿児島本線") continue;
+    var localNeighbor = prevType === "local"
+      ? displayName(path.stations[prevIdx]) : displayName(path.stations[nextIdx + 1]);
+    var isSplit = false;
+    if(station === "新下関"){
+      isSplit = ["下関","幡生"].indexOf(localNeighbor) !== -1;
+    } else if(station === "博多"){
+      isSplit = localNeighbor === "吉塚";
+    } else if(station === "小倉"){
+      if(localNeighbor === "門司") isSplit = true;
+      else if(localNeighbor === "西小倉"){
+        var beyondIdx = prevType === "local" ? prevIdx - 1 : nextIdx + 2;
+        var beyond = beyondIdx >= 0 && beyondIdx < path.stations.length
+          ? displayName(path.stations[beyondIdx]) : null;
+        isSplit = beyond !== "南小倉";
+      }
+    }
+    /* 徒歩連絡の前後で同じ駅が二重に検出される場合は1つだけにする */
+    if(isSplit && !points.some(function(p){ return displayName(path.stations[p]) === station; })){
+      points.push(i);
+    }
+  }
+  return points;
+}
+function segmentFare(seg){
+  var trunkKm = 0, localKm = 0, usesAirport = false;
+  var kyushuTrunk = 0, kyushuLocal = 0, westTrunk = 0, westLocal = 0;
+  for(var i=0;i<seg.kms.length;i++){
+    var km = seg.kms[i];
+    if(seg.lines[i] === "宮崎空港線") usesAirport = true;
+    if(seg.fareClasses[i] === "local"){
+      localKm += km;
+      if(seg.companies[i] === "west") westLocal += km; else kyushuLocal += km;
+    } else {
+      trunkKm += km;
+      if(seg.companies[i] === "west") westTrunk += km; else kyushuTrunk += km;
+    }
+  }
+  trunkKm = round1(trunkKm); localKm = round1(localKm);
+  var operatingKm = round1(trunkKm + localKm);
+  var giseiKm = round1(localKm * 1.1);
+  var fareCalcKm = round1(trunkKm + giseiKm);
+  var fareKm = ceilKm(fareCalcKm);
+  var operatingCeil = ceilKm(operatingKm);
+  var kyushuCalcKm = round1(kyushuTrunk + round1(kyushuLocal * 1.1));
+  var westCalcKm = round1(westTrunk + round1(westLocal * 1.1));
+  var airportSurcharge = usesAirport ? 130 : 0;
+  var specific = null;
+  if(westCalcKm === 0 && localKm > 0){
+    var table = trunkKm === 0 ? SPECIFIC_LOCAL : SPECIFIC_MIXED;
+    for(var s=0;s<table.length;s++){
+      if(fareKm === table[s][0] && (table[s][1] === null || operatingCeil === table[s][1])){
+        specific = table[s][2]; break;
+      }
+    }
+  }
+  var kind, baseFare = null, addition = null, normal;
+  if(operatingKm === 0){
+    return {from:seg.stations[0], to:seg.stations[seg.stations.length-1], operatingKm:0,
+      trunkKm:0, localKm:0, giseiKm:0, fareCalcKm:0, fareKm:0, operatingCeil:0,
+      kyushuCalcKm:0, westCalcKm:0, kind:"kyushu", baseFare:0, addition:null,
+      specificFare:null, airportSurcharge:0, usesAirport:false, band:"―",
+      normal:0, discount:0, discountEligible:false};
+  }
+  if(specific !== null){
+    kind = "specific"; normal = specific + airportSurcharge;
+  } else if(westCalcKm === 0){
+    kind = "kyushu"; baseFare = fareFromTable(KYUSHU_FARES, fareKm);
+    normal = baseFare + airportSurcharge;
+  } else if(kyushuCalcKm === 0){
+    kind = "west"; baseFare = fareFromTable(BASE_FARES, fareKm);
+    normal = baseFare + airportSurcharge;
+  } else {
+    kind = "mixed";
+    baseFare = fareFromTable(BASE_FARES, fareKm);
+    addition = additionFare(ceilKm(kyushuCalcKm));
+    normal = baseFare + addition + airportSurcharge;
+  }
+  return {
+    from: seg.stations[0], to: seg.stations[seg.stations.length-1],
+    operatingKm: operatingKm, trunkKm: trunkKm, localKm: localKm, giseiKm: giseiKm,
+    fareCalcKm: fareCalcKm, fareKm: fareKm, operatingCeil: operatingCeil,
+    kyushuCalcKm: kyushuCalcKm, westCalcKm: westCalcKm,
+    kind: kind, baseFare: baseFare, addition: addition, specificFare: specific,
+    airportSurcharge: airportSurcharge, usesAirport: usesAirport,
+    band: bandText(fareKm), normal: normal,
+    discount: operatingKm > THRESHOLD_KM + EPS ? discountedFare(normal) : normal,
+    discountEligible: operatingKm > THRESHOLD_KM + EPS
+  };
+}
+function fareBreakdown(path){
+  var points = splitPoints(path);
+  var bounds = [0].concat(points).concat([path.stations.length - 1]);
+  var segments = [];
+  for(var i=0;i<bounds.length-1;i++){
+    segments.push(segmentFare(subPath(path, bounds[i], bounds[i+1])));
+  }
+  var normal = 0, discount = 0, operatingKm = 0, usesAirport = false;
+  segments.forEach(function(seg){
+    normal += seg.normal; discount += seg.discount;
+    operatingKm += seg.operatingKm;
+    if(seg.usesAirport) usesAirport = true;
+  });
+  return {
+    operatingKm: round1(operatingKm), normal: normal, discount: discount,
+    segments: segments, isSplit: points.length > 0, splitStations: points.map(function(idx){
+      return displayName(path.stations[idx]);
+    }),
+    usesAirport: usesAirport, usesShinkansen: pathUsesShinkansen(path)
+  };
+}
+
+/* ---------- 目的地の先への分岐（候補カード）の探索 ---------- */
+/* 境界駅（100kmを初めて超える駅）は表示しません。目的地を通ってその先へ
+   進む経路について、分岐ごとに「割引運賃で乗れる最遠駅」を求めます。
+   延長経路は目的地からの最短営業キロ経路の木（ショートカットや大回りを
+   しない経路）でたどり、出発駅へ近づく方向（後戻り）や、目的地までの
+   経路で通った駅への再訪は除きます。 */
+function extensionTree(routePath, mode){
+  var destNode = routePath.stations[routePath.stations.length-1];
+  var destDisplay = displayName(destNode);
+  var forbidden = {};
+  routePath.stations.forEach(function(st){
+    var name = displayName(st);
+    if(name !== destDisplay) forbidden[name] = true;
+  });
+  var allowed = mode === "local" ? ["local"] : ["local","shinkansen","transfer"];
+  var routeLastLine = lastNonTransferLine(routePath) || "";
+  /* 後戻り判定用：出発駅からの最短営業キロ。新幹線で調べる場合は、
+     在来線だけの最短距離ではなく、新幹線を使った場合の距離で判定します
+     （新幹線で行き過ぎて在来線で戻る経路でも、目的地の先への延長を
+     後戻りと誤判定しないため）。 */
+  var originRes = dijkstra(routePath.stations[0], allowed,
+    {forbidStartRevisit:true});
+  function originDistTo(station){
+    var best = Infinity;
+    (mode === "shinkansen" ? [true] : [false,true]).forEach(function(used){
+      var d = originRes.dist[originRes.keyOf(station, used)];
+      if(d !== undefined && d < best) best = d;
+    });
+    return best;
+  }
+  var destOriginDist = originDistTo(destNode);
+  /* ダイクストラ法（状態は駅と直前の路線）。
+     優先順位は営業キロ、路線変更の少なさ、新幹線区間の長さです。 */
+  function keyOf(station, line){ return station + "\u0001" + line; }
+  function better(a, b){
+    if(Math.abs(a.dist - b.dist) > EPS) return a.dist < b.dist;
+    if(a.lineChanges !== b.lineChanges) return a.lineChanges < b.lineChanges;
+    return a.shinkKm > b.shinkKm + EPS;
+  }
+  var best = {};
+  var startKey = keyOf(destNode, routeLastLine);
+  best[startKey] = {station:destNode, lastLine:routeLastLine, dist:0,
+    lineChanges:0, shinkKm:0, parentKey:null, edge:null};
+  var queue = [startKey];
+  while(queue.length){
+    var bestIdx = 0;
+    for(var i=1;i<queue.length;i++){
+      if(better(best[queue[i]], best[queue[bestIdx]])) bestIdx = i;
+    }
+    var curKey = queue.splice(bestIdx,1)[0];
+    var cur = best[curKey];
+    (adjacency[cur.station] || []).forEach(function(e){
+      if(allowed.indexOf(e.type) === -1) return;
+      if(forbidden[displayName(e.to)]) return;
+      var isTransfer = e.type === "transfer";
+      var nextLine = isTransfer ? cur.lastLine : e.line;
+      var cand = {
+        station: e.to, lastLine: nextLine, dist: cur.dist + e.km,
+        lineChanges: cur.lineChanges +
+          (!isTransfer && cur.lastLine && e.line !== cur.lastLine ? 1 : 0),
+        shinkKm: cur.shinkKm + (e.type === "shinkansen" ? e.km : 0),
+        parentKey: curKey, edge: e
+      };
+      var key = keyOf(e.to, nextLine);
+      if(!best[key] || better(cand, best[key])){
+        best[key] = cand;
+        queue.push(key);
+      }
+    });
+  }
+  var stationBest = {};
+  Object.keys(best).forEach(function(key){
+    var state = best[key];
+    if(!stationBest[state.station] || better(state, stationBest[state.station])){
+      stationBest[state.station] = state;
+    }
+  });
+  var children = {};
+  Object.keys(stationBest).forEach(function(station){
+    var state = stationBest[station];
+    if(!state.parentKey) return;
+    var parentStation = best[state.parentKey].station;
+    if(parentStation === station) return;
+    if(!children[parentStation]) children[parentStation] = [];
+    children[parentStation].push({station:station, edge:state.edge});
+  });
+  Object.keys(children).forEach(function(station){
+    children[station].sort(function(a,b){ return a.edge.km - b.edge.km; });
+  });
+  return {
+    destNode: destNode, children: children, stationBest: stationBest,
+    originDistTo: originDistTo, destOriginDist: destOriginDist,
+    routeLastLine: routeLastLine
+  };
+}
+function findSideTripOptions(routePath, mode, destFare){
+  var destKm = destFare.operatingKm;
+  var destNormal = destFare.normal;
+  var destOver = destKm > THRESHOLD_KM + EPS;
+  /* 目的地までで既に100kmを超えて割引が使える場合は、目的地まで買う
+     以外の選択肢はないため、候補は提示しません（結論だけを表示します）。
+     打ち切り計算などで100km超でも割引にならない場合はこの限りではなく、
+     先まで延ばして割引になる候補を探します。 */
+  if(destOver && destFare.discount < destNormal){
+    return {options:[], main:null, others:[], hasExtension:false,
+      truncated:false, totalCount:0};
+  }
+  /* 候補として表示してよい割引後運賃の上限は「あとちょっと足せば遠くまで
+     行ける」提示として、目的地までの通常運賃＋EXTRA_FARE_LIMIT_YEN です。
+     これにより、安くなる候補・同額の候補・差額が上限以内の候補だけが
+     表示され、差額が上限を超える候補は表示されません。 */
+  var fareCap = destNormal + EXTRA_FARE_LIMIT_YEN;
+  var tree = extensionTree(routePath, mode);
+  var options = [];
+  var hasExtension = false;
+  Object.keys(tree.stationBest).forEach(function(station){
+    var total = destKm + tree.stationBest[station].dist;
+    if(total > THRESHOLD_KM + EPS && !isSignalStation(station) &&
+       tree.originDistTo(station) >= tree.destOriginDist - 0.2){
+      hasExtension = true;
+    }
+  });
+  function optionFrom(pathInfo, fare){
+    var extStart = routePath.stations.length - 1;
+    var prefix = [0];
+    for(var i=0;i<pathInfo.kms.length;i++){
+      prefix.push(round1(prefix[i] + pathInfo.kms[i]));
+    }
+    var prevLine = tree.routeLastLine || null;
+    var lineChanges = 0;
+    var branchStation = routePath.stations[extStart];
+    var branchLine = prevLine;
+    var junctionKm = destKm;
+    for(var j=extStart;j<pathInfo.lines.length;j++){
+      if(pathInfo.types[j] === "transfer") continue;
+      if(prevLine && pathInfo.lines[j] !== prevLine){
+        lineChanges++;
+        if(lineChanges === 1) junctionKm = prefix[j];
+        /* 表示する分岐駅・路線は、最後の乗り換え（最終的な方面）にする */
+        branchStation = pathInfo.stations[j];
+        branchLine = pathInfo.lines[j];
+      }
+      prevLine = pathInfo.lines[j];
+    }
+    if(!branchLine) branchLine = lastNonTransferLine(pathInfo);
+    var lines = [];
+    pathInfo.lines.forEach(function(line){
+      if(line !== "徒歩連絡" && lines[lines.length-1] !== line) lines.push(line);
+    });
+    return {
+      station: pathInfo.stations[pathInfo.stations.length-1],
+      km: fare.operatingKm, path: pathInfo, fare: fare,
+      discount: fare.discount, saving: destNormal - fare.discount,
+      lineChanges: lineChanges, branchStation: branchStation,
+      branchLine: branchLine, junctionKm: junctionKm, lines: lines
+    };
+  }
+  /* 木をたどり、分岐ごとに割引運賃が上がる手前（または終点）まで進んだ
+     駅を、その分岐の最遠駅とします。lockedFare は、その分岐で最初に
+     上限（fareCap）以内の割引運賃になった額です。安くなる分岐では安い
+     額で、同額・あと少し足す分岐ではその額で固定し、それより高い運賃
+     になる先へは延ばしません。打ち切り計算で目的地までが100km超でも
+     割引にならない経路では、目的地の先で初めて割引になる駅から同じ
+     扱いにします。表示する選択肢はすべて、割引後運賃が上限以内である
+     ことが保証されます。 */
+  function dfs(station, pathInfo, lockedFare){
+    var fare = fareBreakdown(pathInfo);
+    var myLocked = lockedFare;
+    if(fare.operatingKm > THRESHOLD_KM + EPS && fare.discount < fare.normal &&
+       fare.discount <= fareCap &&
+       (myLocked === null || fare.discount < myLocked)){
+      myLocked = fare.discount;
+    }
+    var produced = 0;
+    (tree.children[station] || []).forEach(function(kid){
+      if(tree.originDistTo(kid.station) < tree.destOriginDist - 0.2) return;
+      var childPath = appendEdge(pathInfo, kid.edge);
+      if(hasDuplicateDisplay(childPath)) return;
+      var childFare = fareBreakdown(childPath);
+      if(myLocked !== null){
+        /* 同じ割引運賃のまま進める間だけ延ばす（さらに安くなる場合は追随） */
+        if(childFare.discount > myLocked) return;
+      } else {
+        /* 割引後の下限が上限を超えるなら、延ばしても候補にはならない */
+        if(discountedFare(childFare.normal) > fareCap) return;
+      }
+      produced += dfs(kid.station, childPath, myLocked);
+    });
+    var lastType = pathInfo.types[pathInfo.types.length-1];
+    var eligible = myLocked !== null && fare.discount === myLocked &&
+      fare.discount <= fareCap && fare.discount < fare.normal &&
+      !isSignalStation(station) &&
+      (lastType !== "transfer" || station === tree.destNode);
+    if(eligible && produced === 0){
+      options.push(optionFrom(pathInfo, fare));
+      return 1;
+    }
+    return produced;
+  }
+  dfs(tree.destNode, routePath, null);
+  /* 同じ駅が複数の分岐の最遠駅になる場合は、安い方・路線変更の少ない方を残す */
+  var byName = {};
+  options.forEach(function(option){
+    var name = displayName(option.station);
+    if(!byName[name] || option.discount < byName[name].discount ||
+       (option.discount === byName[name].discount &&
+        option.lineChanges < byName[name].lineChanges)){
+      byName[name] = option;
+    }
+  });
+  options = Object.keys(byName).map(function(name){ return byName[name]; });
+  if(!options.length){
+    return {options:[], main:null, others:[], hasExtension:hasExtension,
+      truncated:false, totalCount:0};
+  }
+  /* 主な経路は、目的地の先をそのまま進む方面（路線変更が最も少ない分岐） */
+  var sorted = options.slice().sort(function(a,b){
+    if(a.lineChanges !== b.lineChanges) return a.lineChanges - b.lineChanges;
+    if(a.discount !== b.discount) return a.discount - b.discount;
+    if(Math.abs(a.km - b.km) > EPS) return b.km - a.km;
+    return a.junctionKm - b.junctionKm;
+  });
+  var main = sorted[0];
+  var allOthers = options.filter(function(option){ return option !== main; });
+  var totalCount = options.length;
+  var truncated = false;
+  var others = allOthers;
+  if(options.length > 9){
+    /* 分岐が多い場合は、安い・路線変更の少ない・遠い選択肢を優先して9件まで */
+    truncated = true;
+    others = allOthers.slice().sort(function(a,b){
+      if(a.discount !== b.discount) return a.discount - b.discount;
+      if(a.lineChanges !== b.lineChanges) return a.lineChanges - b.lineChanges;
+      if(Math.abs(a.km - b.km) > EPS) return b.km - a.km;
+      return a.junctionKm - b.junctionKm;
+    }).slice(0, 8);
+  }
+  others = others.slice().sort(function(a,b){
+    if(Math.abs(a.junctionKm - b.junctionKm) > EPS){
+      return a.junctionKm - b.junctionKm;
+    }
+    if(a.discount !== b.discount) return a.discount - b.discount;
+    return b.km - a.km;
+  });
+  return {options:[main].concat(others), main:main, others:others,
+    hasExtension:hasExtension, truncated:truncated, totalCount:totalCount};
+}
+
+/* ---------- 経路ごとの分析 ---------- */
+function analyzeRoute(mode, path){
+  var fare = fareBreakdown(path);
+  var side = findSideTripOptions(path, mode, fare);
+  var result = {
+    mode: mode, path: path, fare: fare, destKm: fare.operatingKm,
+    options: side.options, mainOption: side.main, otherOptions: side.others,
+    hasExtension: side.hasExtension, truncated: side.truncated,
+    totalOptionCount: side.totalCount,
+    saving: 0, extra: 0, effective: fare.normal, kind: ""
+  };
+  if(fare.operatingKm > THRESHOLD_KM + EPS && fare.discount < fare.normal){
+    result.kind = "over";
+    result.effective = fare.discount;
+    result.saving = fare.normal - fare.discount;
+  } else if(side.options.length){
+    result.effective = Math.min.apply(null,
+      side.options.map(function(option){ return option.discount; }));
+    /* 最も安い候補でも同額・追加になる場合は「あと少し足す」提示。
+       安くなる候補と混ざる場合は extend-cheaper とし、運賃ごとの
+       表現は共通のまとめ側で候補ごとに切り替えます。 */
+    result.kind = result.effective < fare.normal
+      ? "extend-cheaper" : "extend-extra";
+    result.saving = fare.normal - result.effective;
+    result.extra = Math.max(0, result.effective - fare.normal);
+  } else {
+    result.kind = side.hasExtension ? "extend-not-cheaper" : "no-extension";
+  }
+  return result;
+}
+
+/* ---------- 方面表示と乗り換え駅 ---------- */
+/* 方面は駅ホームの案内板の表現に合わせ、候補駅そのものではなく、
+   その路線を進む方向の主要駅を2つ並べた形（例：博多・小倉方面、
+   日田・大分方面、佐賀・長崎方面、直方・折尾方面）にします。
+   路線ごとに主要駅（アンカー）を駅順に定義し、候補駅の位置と進行方向
+   から自動で選びます。キーは「路線名|区間の最初の駅」です
+   （同名路線が2区間に分かれている場合を区別するため）。 */
+var DIRECTION_ANCHORS = {
+  "鹿児島本線|門司港": ["門司港","小倉","博多","久留米","熊本","八代"],
+  "鹿児島本線|川内": ["川内","鹿児島中央"],
+  "九州新幹線|博多(新幹線)": ["博多(新幹線)","熊本(新幹線)","鹿児島中央(新幹線)"],
+  "山陽本線|門司": ["門司","下関","新山口","徳山"],
+  "山陽新幹線|博多(新幹線)": ["博多(新幹線)","小倉(新幹線)","新山口(新幹線)","徳山(新幹線)"],
+  "日豊本線|小倉": ["小倉","中津","別府","大分","佐伯","延岡","宮崎","都城","鹿児島中央"],
+  "長崎本線|鳥栖": ["鳥栖","佐賀","長崎"],
+  "長崎本線（旧線）|喜々津": ["喜々津","長与","浦上"],
+  "佐世保線|江北": ["江北","武雄温泉","有田","佐世保"],
+  "大村線|早岐": ["早岐","大村","諫早"],
+  "豊肥本線|熊本": ["熊本","阿蘇","豊後竹田","大分"],
+  "久大本線|久留米": ["久留米","日田","大分"],
+  "筑豊本線|若松": ["若松","折尾","直方","原田"],
+  "篠栗線|桂川": ["桂川","篠栗","吉塚"],
+  "香椎線|西戸崎": ["西戸崎","香椎","長者原","宇美"],
+  "日田彦山線・BRT|城野": ["城野","田川伊田","添田","夜明"],
+  "後藤寺線|田川後藤寺": ["田川後藤寺","新飯塚"],
+  "唐津線|久保田": ["久保田","唐津"],
+  "筑肥線|姪浜": ["姪浜","筑前前原","唐津"],
+  "筑肥線|山本": ["山本","伊万里"],
+  "三角線|宇土": ["宇土","三角"],
+  "肥薩線|八代": ["八代","人吉","吉松","隼人"],
+  "吉都線|吉松": ["吉松","えびの","小林","都城"],
+  "指宿枕崎線|鹿児島中央": ["鹿児島中央","指宿","枕崎"],
+  "日南線|南宮崎": ["南宮崎","青島","日南","志布志"],
+  "宮崎空港線|田吉": ["田吉","宮崎空港"]
+};
+var LINE_SEGMENTS = LINES.map(function(line){
+  var parts = line.text.split(/\s*-\(([\d.]+)\)-\s*/);
+  var stations = [];
+  for(var i=0;i<parts.length;i+=2) stations.push(parts[i].trim());
+  return {name:line.name, stations:stations};
+});
+function directionLabel(pathInfo){
+  /* 最後に乗る路線（徒歩連絡を除く）と、その進行方向で決めます */
+  var edgeIdx = -1;
+  for(var i=pathInfo.lines.length-1;i>=0;i--){
+    if(pathInfo.types[i] !== "transfer"){ edgeIdx = i; break; }
+  }
+  if(edgeIdx === -1) return "";
+  var lineName = pathInfo.lines[edgeIdx];
+  var fromStation = pathInfo.stations[edgeIdx];
+  var toStation = pathInfo.stations[edgeIdx + 1];
+  var segment = null;
+  LINE_SEGMENTS.forEach(function(seg){
+    if(seg.name === lineName &&
+       seg.stations.indexOf(fromStation) !== -1 &&
+       seg.stations.indexOf(toStation) !== -1) segment = seg;
+  });
+  if(!segment) return lineName + "方面";
+  var candIdx = segment.stations.indexOf(toStation);
+  var towardEnd = candIdx > segment.stations.indexOf(fromStation);
+  var anchors = DIRECTION_ANCHORS[lineName + "|" + segment.stations[0]] ||
+    [segment.stations[0], segment.stations[segment.stations.length - 1]];
+  /* アンカーを進行方向順に並べ、候補駅以降（候補駅を含む）の先頭2つを使う。
+     先に1つしかなければ、直前に通った主要駅を前に補います
+     （例：バルーンさがは先が長崎だけなので、通ってきた佐賀を補って
+     「佐賀・長崎方面」になります）。 */
+  var ordered = anchors.map(function(name){
+    return {name:name, idx:segment.stations.indexOf(name)};
+  }).filter(function(a){ return a.idx !== -1; })
+    .sort(function(a,b){ return towardEnd ? a.idx - b.idx : b.idx - a.idx; });
+  var ahead = ordered.filter(function(a){
+    return towardEnd ? a.idx >= candIdx : a.idx <= candIdx;
+  });
+  var passed = ordered.filter(function(a){
+    return towardEnd ? a.idx < candIdx : a.idx > candIdx;
+  });
+  var chosen = ahead.slice(0, 2);
+  while(chosen.length < 2 && passed.length){
+    chosen.unshift(passed.pop());
+  }
+  if(!chosen.length) return lineName + "方面";
+  return chosen.map(function(a){ return displayName(a.name); }).join("・") + "方面";
+}
+function transferList(pathInfo){
+  /* 路線をまたぐ駅をすべて拾います。新幹線と在来線の徒歩連絡も、
+     路線が変わる駅として表示します（例：熊本駅乗り換え（九州新幹線））。
+     出発駅で新幹線に乗るだけの場合は乗り換えに数えません。 */
+  var transfers = [];
+  var prevLine = null;
+  function normalizeLine(name){ return name.replace(/（旧線）$/,""); }
+  for(var i=0;i<pathInfo.lines.length;i++){
+    if(pathInfo.types[i] === "transfer") continue;
+    var line = pathInfo.lines[i];
+    if(prevLine !== null && normalizeLine(line) !== normalizeLine(prevLine)){
+      /* 小倉〜西小倉間は鹿児島本線と日豊本線の共用区間で、
+         小倉〜南小倉間を通る場合は乗り換えにはなりません */
+      var around = [displayName(pathInfo.stations[i - 1]),
+        displayName(pathInfo.stations[i + 1])].sort().join("|");
+      var sharedSection = displayName(pathInfo.stations[i]) === "西小倉" &&
+        around === "南小倉|小倉";
+      if(!sharedSection){
+        transfers.push({station:displayName(pathInfo.stations[i]), line:line});
+      }
+    }
+    prevLine = line;
+  }
+  return transfers;
+}
+function transferText(pathInfo){
+  var transfers = transferList(pathInfo);
+  /* 1つの路線だけで行ける場合は、途中駅止まりの列車もあるため
+     乗り換えについては何も表示しない */
+  if(!transfers.length) return "";
+  return transfers.map(function(t){
+    return t.station + "駅乗り換え（" + t.line + "）";
+  }).join("、");
+}
+
+/* ---------- 検索サジェスト ---------- */
+function normalizeInput(s){
+  return s.trim().replace(/\s+/g,"")
+    .replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); })
+    .replace(/駅$/,"");
+}
+function searchStations(query, kyushuOriginOnly){
+  var q = normalizeInput(query);
+  if(!q) return [];
+  var starts = [], contains = [], seenDisplay = {};
+  ALL_STATIONS.forEach(function(name){
+    if(kyushuOriginOnly && !isKyushuOriginStation(name)) return;
+    var base = displayName(name);
+    var yomi = readingOf(name);
+    var nameHit = base.indexOf(q) !== -1 || name.indexOf(q) !== -1;
+    var yomiHit = yomi && yomi.indexOf(q) !== -1;
+    if(!nameHit && !yomiHit) return;
+    if(base.indexOf(q) === 0 || (yomi && yomi.indexOf(q) === 0)) starts.push(name);
+    else contains.push(name);
+  });
+  return starts.concat(contains).filter(function(name){
+    var base = displayName(name);
+    if(seenDisplay[base]) return false;
+    seenDisplay[base] = true;
+    return true;
+  }).slice(0, 14);
+}
+function resolveStation(query, kyushuOriginOnly){
+  var q = normalizeInput(query);
+  if(!q) return null;
+  if(stationSet[query.trim()] &&
+     (!kyushuOriginOnly || isKyushuOriginStation(query.trim()))) return query.trim();
+  var exact = ALL_STATIONS.filter(function(n){ return displayName(n) === q && !isShinkansenStation(n) &&
+    (!kyushuOriginOnly || isKyushuOriginStation(n)); });
+  if(exact.length) return exact[0];
+  var byYomi = ALL_STATIONS.filter(function(n){ return readingOf(n) === q && !isShinkansenStation(n) &&
+    (!kyushuOriginOnly || isKyushuOriginStation(n)); });
+  if(byYomi.length) return byYomi[0];
+  var hits = searchStations(query, kyushuOriginOnly);
+  return hits.length ? hits[0] : null;
+}
+
+/* ---------- 画面まわり ---------- */
+var resultsBox = document.getElementById("results");
+/* 経路の種類。在来線と新幹線は排他的に切り替え、選んだほうだけを
+   検索して表示する（初期状態は在来線）。両方の結論を並べると情報量が
+   多くなりすぎるため、結果は常に1系統だけにする。 */
+var routeMode = "local";
+function escapeHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function makeField(prefix, kyushuOriginOnly){
+  var input = document.getElementById(prefix + "-input");
+  var suggestBox = document.getElementById(prefix + "-suggest");
+  var chipsBox = document.getElementById(prefix + "-chips");
+  var field = {input:input, selected:resolveStation(input.value, kyushuOriginOnly)};
+  function hideSuggest(){
+    suggestBox.hidden = true;
+    input.setAttribute("aria-expanded","false");
+  }
+  function updateChips(){
+    Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function(btn){
+      btn.setAttribute("aria-pressed",
+        btn.getAttribute("data-station") === field.selected ? "true" : "false");
+    });
+  }
+  function select(name, runSearch){
+    field.selected = name;
+    input.value = displayName(name);
+    hideSuggest();
+    updateChips();
+    if(runSearch) run();
+  }
+  function showSuggest(){
+    var hits = searchStations(input.value, kyushuOriginOnly);
+    if(!normalizeInput(input.value)){ hideSuggest(); return; }
+    if(!hits.length){
+      suggestBox.innerHTML = '<div class="none">' +
+        (kyushuOriginOnly && searchStations(input.value).length
+          ? "出発駅は九州内の駅から選んでください。"
+          : "候補が見つかりません。駅名の一部を入力してみてください。") + '</div>';
+    } else {
+      suggestBox.innerHTML = hits.map(function(name){
+        var label = displayName(name) + (isShinkansenStation(name) ? "（新幹線）" : "");
+        var yomi = readingOf(name);
+        return '<button type="button" role="option" data-station="' + escapeHtml(name) + '">' +
+          '<span>' + escapeHtml(label) + '駅</span>' +
+          (yomi ? '<span class="yomi">' + escapeHtml(yomi) + '</span>' : '') + '</button>';
+      }).join("");
+      Array.prototype.forEach.call(suggestBox.querySelectorAll("button"), function(btn){
+        btn.addEventListener("click", function(){
+          select(btn.getAttribute("data-station"), true);
+        });
+      });
+    }
+    suggestBox.hidden = false;
+    input.setAttribute("aria-expanded","true");
+  }
+  MAJOR_STATIONS.forEach(function(name){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = name;
+    btn.setAttribute("data-station", name);
+    btn.setAttribute("aria-pressed", name === field.selected ? "true" : "false");
+    btn.addEventListener("click", function(){ select(name, true); });
+    chipsBox.appendChild(btn);
+  });
+  input.addEventListener("input", showSuggest);
+  input.addEventListener("focus", showSuggest);
+  input.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){ ev.preventDefault(); hideSuggest(); run(); }
+    if(ev.key === "Escape") hideSuggest();
+  });
+  document.addEventListener("click", function(ev){
+    if(!ev.target.closest(".search-box")) hideSuggest();
+  });
+  field.select = select;
+  field.hideSuggest = hideSuggest;
+  field.updateChips = updateChips;
+  return field;
+}
+var fromField = makeField("from", true);
+var toField = makeField("to", false);
+document.getElementById("search-button").addEventListener("click", run);
+document.getElementById("swap-button").addEventListener("click", function(){
+  var swapNote = document.getElementById("swap-note");
+  var destination = resolveStation(toField.input.value);
+  if(destination && !isKyushuOriginStation(destination)){
+    /* 出発駅は九州内の駅だけのため、九州外の目的地とは入れ替えられない */
+    swapNote.textContent = "出発駅は九州内の駅だけのため、" + displayName(destination) +
+      "駅とは入れ替えできません。";
+    swapNote.hidden = false;
+    return;
+  }
+  swapNote.hidden = true;
+  var fromValue = fromField.input.value, toValue = toField.input.value;
+  var fromSelected = fromField.selected, toSelected = toField.selected;
+  fromField.input.value = toValue; toField.input.value = fromValue;
+  fromField.selected = toSelected; toField.selected = fromSelected;
+  fromField.updateChips(); toField.updateChips();
+  run();
+});
+/* 経路の種類の切り替え。切り替えたら、現在の出発駅・目的地のまま
+   その場で再検索する */
+var modeLocalButton = document.getElementById("mode-local");
+var modeShinkansenButton = document.getElementById("mode-shinkansen");
+var routeModeNote = document.getElementById("route-mode-note");
+function setRouteMode(mode){
+  routeMode = mode;
+  modeLocalButton.setAttribute("aria-pressed", mode === "local" ? "true" : "false");
+  modeShinkansenButton.setAttribute("aria-pressed", mode === "shinkansen" ? "true" : "false");
+  routeModeNote.textContent = mode === "shinkansen"
+    ? "新幹線を使う経路だけを表示します。出発駅・目的地・候補駅への行き来に在来線を使う区間は含みます。"
+    : "在来線の経路だけを表示します。";
+  run();
+}
+modeLocalButton.addEventListener("click", function(){ setRouteMode("local"); });
+modeShinkansenButton.addEventListener("click", function(){ setRouteMode("shinkansen"); });
+
+function routeSummary(pathInfo){
+  var lines = [];
+  pathInfo.lines.forEach(function(line){
+    if(line === "徒歩連絡") return;
+    if(lines[lines.length-1] !== line) lines.push(line);
+  });
+  return lines.join(" → ");
+}
+function stationLabel(name){
+  return displayName(name) +
+    (isSignalStation(name) ? "（信号場）"
+      : (isShinkansenStation(name) ? "（新幹線）駅" : "駅"));
+}
+function usesBrt(pathInfo){
+  var brtStations = ["歓遊舎ひこさん","豊前桝田","彦山","筑前岩屋","大行司","宝珠山","大鶴","今山","夜明"];
+  return pathInfo.lines.indexOf("日田彦山線・BRT") !== -1 &&
+    pathInfo.stations.some(function(s){ return brtStations.indexOf(s) !== -1; });
+}
+function infeedAdHtml(isAfterLast){
+  return '<div class="ad-slot ad-slot--infeed" data-ad-placement="' +
+    (isAfterLast ? "after-last-result" : "between-results") + '" aria-label="広告表示スペース">' +
+    '広告表示スペース（' + (isAfterLast ? "結果下" : "結果間") +
+    'バナー枠）<small>ここにバナー広告が表示されます</small></div>';
+}
+function fareLinesHtml(fb){
+  var html = "";
+  fb.segments.forEach(function(seg, idx){
+    if(fb.isSplit){
+      html += "<li><strong>" + escapeHtml(displayName(seg.from)) + "駅〜" +
+        escapeHtml(displayName(seg.to)) + "駅（打ち切り計算）</strong></li>";
+    }
+    html += "<li>営業キロ合計：" + kmText(seg.operatingKm) + "</li>";
+    if(seg.localKm > 0){
+      html += "<li>幹線 " + kmText(seg.trunkKm) + " ＋ 地方交通線 " + kmText(seg.localKm) +
+        "（擬制キロ " + seg.localKm.toFixed(1) + "×1.1＝" + kmText(seg.giseiKm) + "）</li>";
+    }
+    html += "<li>運賃計算キロ：" + kmText(seg.fareCalcKm) +
+      (seg.fareKm !== seg.fareCalcKm ? " → 1km未満を切り上げて " + seg.fareKm + "km" : "") + "</li>";
+    if(seg.kind === "specific"){
+      html += "<li>特定運賃が適用されます：" + yen(seg.specificFare) + "</li>";
+    } else if(seg.kind === "kyushu"){
+      html += "<li>JR九州区間：運賃区分 " + seg.band + " → " + yen(seg.baseFare) + "</li>";
+    } else if(seg.kind === "west"){
+      html += "<li>JR西日本区間：運賃区分 " + seg.band + " → " + yen(seg.baseFare) + "</li>";
+    } else {
+      html += "<li>全区間の基準額：運賃区分 " + seg.band + " → " + yen(seg.baseFare) +
+        "、JR九州区間（" + kmText(seg.kyushuCalcKm) + "）の加算額 " + yen(seg.addition) +
+        "、合計 " + yen(seg.baseFare + seg.addition) + "</li>";
+    }
+    if(seg.airportSurcharge){
+      html += "<li>宮崎空港線の加算運賃 " + yen(seg.airportSurcharge) +
+        " を加えて通常運賃 " + yen(seg.normal) + "</li>";
+    }
+    if(seg.discountEligible){
+      html += "<li>営業キロ100km超のため5割引：" + yen(seg.normal) + " → " + yen(seg.discount) +
+        "（10円未満切り捨て）</li>";
+    } else {
+      html += "<li>営業キロ100km以下のため、この区間は割引対象外です</li>";
+    }
+    if(fb.isSplit && idx === fb.segments.length - 1){
+      html += "<li>合計：通常運賃 " + yen(fb.normal) + "、割引適用後 " + yen(fb.discount) + "</li>";
+    }
+  });
+  return '<ul class="fare-breakdown">' + html + "</ul>";
+}
+function calcTableHtml(pathInfo, markDestIdx, markFinalIdx){
+  var rows = "", cum = 0;
+  for(var i=0;i<pathInfo.stations.length;i++){
+    var seg = i === 0 ? null : pathInfo.kms[i-1];
+    if(seg !== null) cum = round1(cum + seg);
+    /* 徒歩連絡で同名駅が重なる行は、購入駅・目的地の表示でない限り省く */
+    if(i > 0 && pathInfo.types[i-1] === "transfer" &&
+       displayName(pathInfo.stations[i]) === displayName(pathInfo.stations[i-1]) &&
+       i !== markFinalIdx && i !== markDestIdx){
+      continue;
+    }
+    var cls = "", tag = "";
+    if(i === markFinalIdx){ cls = ' class="row-final"'; tag = "（購入駅）"; }
+    else if(i === markDestIdx){ cls = ' class="row-dest"'; tag = "（目的地）"; }
+    var lineName = i === 0 ? "出発駅" : pathInfo.lines[i-1];
+    rows += "<tr" + cls + "><td>" + escapeHtml(displayName(pathInfo.stations[i])) + tag + "</td><td>" +
+      escapeHtml(lineName) + '</td><td class="num">' +
+      (seg === null ? "―" : seg.toFixed(1)) + '</td><td class="num">' + cum.toFixed(1) + "</td></tr>";
+  }
+  return '<div class="calc-scroll"><table class="calc-table"><thead><tr>' +
+    '<th scope="col">駅名</th><th scope="col">路線</th><th scope="col" class="num">区間km</th><th scope="col" class="num">累計km</th>' +
+    "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+}
+function notesHtml(analysis, pathInfo, fare, includeCommonNote){
+  var html = "";
+  /* 「乗車券のみ5割引・特急券は別途」の注記は1回だけ出す。候補が
+     複数件の場合は共通のまとめに、候補が1件だけの場合はそのカードに、
+     候補がない場合は先頭の結果に、それぞれ1回だけ出す。 */
+  if(includeCommonNote &&
+     (analysis.mode === "shinkansen" || pathUsesShinkansen(pathInfo)) &&
+     (analysis.kind === "over" || analysis.kind === "extend-cheaper" ||
+      analysis.kind === "extend-extra")){
+    html += '<p class="note">乗車券のみ5割引です。特急券（新幹線特急券）は別途必要で、割引の対象外です。</p>';
+  }
+  if(usesBrt(pathInfo)){
+    html += '<p class="note">日田彦山線BRT区間（添田〜夜明）を含みます。運賃・割引の扱いは窓口でご確認ください。</p>';
+  }
+  if(fare.isSplit){
+    html += '<p class="note">新下関〜博多間で新幹線と在来線を乗り継ぐため、' +
+      escapeHtml(fare.splitStations.join("・")) + "駅で運賃を打ち切って計算しています。</p>";
+  }
+  if(fare.usesAirport){
+    html += '<p class="note">宮崎空港線（田吉〜宮崎空港）の加算運賃130円を含みます。</p>';
+  }
+  return html;
+}
+function optionBreakdownHtml(analysis, option, toName){
+  var destDisplay = displayName(toName);
+  var optionPath = option.path;
+  var destIdx = -1;
+  for(var i=0;i<optionPath.stations.length;i++){
+    if(displayName(optionPath.stations[i]) === destDisplay){ destIdx = i; break; }
+  }
+  var html = '<details class="path"><summary>計算内訳を見る</summary>';
+  html += "<h4>目的地の" + escapeHtml(destDisplay) + "駅まで（" + kmText(analysis.destKm) + "）</h4>";
+  html += fareLinesHtml(analysis.fare);
+  html += "<h4>" + escapeHtml(stationLabel(option.station)) + "まで買った場合（" +
+    kmText(option.km) + "）</h4>";
+  html += calcTableHtml(optionPath, destIdx, optionPath.stations.length - 1);
+  html += '<p class="judgement">' + escapeHtml(stationLabel(option.station)) +
+    "までは営業キロ" + kmText(option.km) + "で100kmを超えるため、割引対象です。" +
+    (displayName(option.station) !== destDisplay
+      ? "目的地の" + escapeHtml(destDisplay) + "駅で途中下車できます。" : "") + "</p>";
+  html += fareLinesHtml(option.fare);
+  if(analysis.kind === "extend-cheaper" || analysis.kind === "extend-extra"){
+    var diff = option.discount - analysis.fare.normal;
+    if(diff < 0){
+      html += '<p class="judgement">目的地までの通常運賃 ' + yen(analysis.fare.normal) +
+        " に対して、" + escapeHtml(stationLabel(option.station)) + "まで買うと割引後 " +
+        yen(option.discount) + " で、" + yen(-diff) + " 安くなります。</p>";
+    } else if(diff === 0){
+      html += '<p class="judgement">目的地までの通常運賃 ' + yen(analysis.fare.normal) +
+        " と同じ金額で、" + escapeHtml(stationLabel(option.station)) +
+        "まで行けます（割引後 " + yen(option.discount) + "）。</p>";
+    } else {
+      html += '<p class="judgement">目的地までの通常運賃 ' + yen(analysis.fare.normal) +
+        " にあと" + yen(diff) + "足すと、" + escapeHtml(stationLabel(option.station)) +
+        "まで行けます（割引後 " + yen(option.discount) + "）。</p>";
+    }
+  } else if(option.discount < analysis.fare.discount){
+    html += '<p class="judgement">目的地までの割引後運賃 ' + yen(analysis.fare.discount) +
+      " に対して、" + escapeHtml(stationLabel(option.station)) + "まで買うと割引後 " +
+      yen(option.discount) + " で、" + yen(analysis.fare.discount - option.discount) +
+      " 安くなります。</p>";
+  } else {
+    html += '<p class="judgement">目的地までの割引後運賃 ' + yen(analysis.fare.discount) +
+      " と同じ額で、" + escapeHtml(stationLabel(option.station)) + "まで乗れます。</p>";
+  }
+  html += "</details>";
+  return html;
+}
+function plainBreakdownHtml(analysis){
+  var path = analysis.path;
+  var html = '<details class="path"><summary>計算内訳を見る</summary>';
+  html += "<h4>目的地まで（" + kmText(analysis.destKm) + "）</h4>";
+  html += calcTableHtml(path, path.stations.length - 1, null);
+  html += fareLinesHtml(analysis.fare);
+  html += "</details>";
+  return html;
+}
+/* 結論の文。理由→買える金額→お得な額（またはあと出す額）→候補、の順に
+   読める形にそろえます。例：
+   ・目的地まで100km以下で安くなる場合
+     「営業キロ100kmを超える駅まで買うと、5割引で1,210円で買えます。
+       目的地までの通常運賃1,510円より300円お得です。
+       その1,210円でどこまで行けるか、候補は以下です。」
+   ・目的地までで既に100km超の場合（候補は提示しません）
+     「目的地まででも営業キロ100kmを超えるため、5割引で〇〇円で買えます。
+       通常運賃△△円より□□円お得です。」
+   ・あと少し足す場合
+     「営業キロ100kmを超える駅まで買うと、5割引で〇〇円で買えます。
+       目的地までの通常運賃△△円にあと□□円出せば、その運賃で以下まで行けます。」
+   候補によって割引後運賃が違う場合は金額の幅で示し、候補ごとの額は
+   共通のまとめ側で同じ文の形で示します。
+   候補が1件だけの場合は、件数や「候補は以下です」といった繰り返しや
+   金額の再掲をせず、結論のあとは「下の駅まで買えます」だけにして、
+   その駅のカードへつなげます。 */
+function fareNarrativeHtml(kind, destNormal, destDiscount, discounts, isSingle){
+  /* 目的地までで既に100kmを超える場合は候補を提示せず、結論だけを示す */
+  if(kind === "over"){
+    return "目的地まででも営業キロ100kmを超えるため、5割引で <strong>" +
+      yen(destDiscount) + "</strong> で買えます。通常運賃" + yen(destNormal) +
+      "より <strong>" + yen(destNormal - destDiscount) + "お得</strong>です。";
+  }
+  var minD = discounts[0], maxD = discounts[discounts.length - 1];
+  if(minD === maxD){
+    var d = minD;
+    if(d < destNormal){
+      return "営業キロ100kmを超える駅まで買うと、5割引で <strong>" + yen(d) +
+        "</strong> で買えます。目的地までの通常運賃" + yen(destNormal) + "より <strong>" +
+        yen(destNormal - d) + "お得</strong>です。" +
+        (isSingle ? "下の駅まで買えます。"
+          : "その" + yen(d) + "でどこまで行けるか、候補は以下です。");
+    }
+    if(d === destNormal){
+      return "営業キロ100kmを超える駅まで買うと、5割引で <strong>" + yen(d) +
+        "</strong> で買えます。目的地までの通常運賃" + yen(destNormal) +
+        "と<strong>同じ金額</strong>です。" +
+        (isSingle ? "下の駅まで買えます。"
+          : "その" + yen(d) + "でどこまで行けるか、候補は以下です。");
+    }
+    return "営業キロ100kmを超える駅まで買うと、5割引で <strong>" + yen(d) +
+      "</strong> で買えます。目的地までの通常運賃" + yen(destNormal) +
+      "に<strong>あと" + yen(d - destNormal) + "出せば</strong>、" +
+      (isSingle ? "下の駅まで行けます。" : "その運賃で以下まで行けます。");
+  }
+  var rangeText = yen(minD) + "〜" + yen(maxD);
+  var text = "営業キロ100kmを超える駅まで買うと、5割引で <strong>" + rangeText +
+    "</strong> で買えます。";
+  if(maxD < destNormal){
+    text += "目的地までの通常運賃" + yen(destNormal) + "より、<strong>最大で" +
+      yen(destNormal - minD) + "お得</strong>です。" +
+      "その運賃でどこまで行けるか、候補は以下です。";
+  } else if(minD < destNormal){
+    text += "目的地までの通常運賃" + yen(destNormal) +
+      "より安くなる候補と、同じ金額かあと少し足す候補があります。" +
+      "その運賃でどこまで行けるか、候補は以下です。";
+  } else if(minD === destNormal){
+    text += "目的地までの通常運賃" + yen(destNormal) +
+      "と同じ金額の候補と、あと少し足す候補があります。" +
+      "その運賃でどこまで行けるか、候補は以下です。";
+  } else {
+    text += "目的地までの通常運賃" + yen(destNormal) + "に<strong>あと" +
+      yen(minD - destNormal) + "〜" + yen(maxD - destNormal) + "出せば</strong>、" +
+      "その運賃で以下まで行けます。";
+  }
+  text += "候補ごとの運賃は下のまとめでご確認ください。";
+  return text;
+}
+/* 共通ルールの先頭表示。どの検索でも、候補や結論の前に、まず目的地までの
+   営業キロと通常運賃を明示します。そのうえで、その検索の割引後運賃を基準に
+   判定します（1,210円・910円などは例で、運賃帯が変われば基準も変わります）。
+   ・目的地までで既に100km超 → お得である旨の結論だけ（候補なし）
+   ・目的地まで100km以下で割引後運賃が通常運賃より安い → お得である旨と候補
+   ・通常運賃が「割引後運賃−200円」以上で割引後運賃未満（同額を含む）
+     → 「あと〇〇円出せばここまで行けます」と候補
+   ・通常運賃が「割引後運賃−200円」未満 → 候補なし、そのまま買うのがよい
+   候補の出し分け自体は findSideTripOptions の上限（通常運賃＋200円）が
+   このルールどおりに働きます。ここでは結論の言い方だけをそろえます。
+   候補がなく選択肢が一択の場合（100km超で目的地まで買う場合と、
+   先まで延ばしても安くならない場合）は、営業キロ・方面・乗り換え・
+   経路・通常運賃・結論文をこの先頭の結果1つにまとめ、下に同じ結論の
+   カードを繰り返しません。安くならない場合は、例外注記と計算内訳も
+   ここに含めます。 */
+/* 通常運賃と割引運賃の大小関係。安い方を大きい文字、安くない方を
+   小さい文字にするための判定で、割引運賃の方が高い場合は
+   「（参考）」のオマケ提案として弱く見せる。割引が提示されない
+   場合は通常運賃だけを大きく出す。 */
+function fareRelation(analysis, destNormal, discounts){
+  var values = analysis.kind === "over" ? [analysis.fare.discount] : discounts;
+  if(!values.length) return "normal-only";
+  var minD = values[0], maxD = values[values.length - 1];
+  if(maxD < destNormal) return "discount-cheaper";
+  if(minD > destNormal) return "discount-extra";
+  if(minD === destNormal && maxD === destNormal) return "same";
+  return "mixed";
+}
+/* 通常運賃のすぐ下に出す割引運賃。割引が提示される場合だけ返し、
+   そのまま買うのがよい場合は空文字（割引運賃の行を出さない）。
+   候補ごとに運賃が違う場合は幅で示し、内訳は共通のまとめ側に残す。
+   安い場合はお得額、あと少し足す場合は差額を添える。 */
+function discountFareHtml(analysis, destNormal, discounts, relation){
+  var values = analysis.kind === "over" ? [analysis.fare.discount] : discounts;
+  if(!values.length) return "";
+  var minD = values[0], maxD = values[values.length - 1];
+  var isRange = minD !== maxD;
+  var valueText = isRange ? yen(minD) + "〜" + yen(maxD) : yen(minD);
+  var diffClass, diffText;
+  if(maxD < destNormal){
+    diffClass = "cheaper";
+    diffText = isRange
+      ? "通常運賃より最大" + yen(destNormal - minD) + "お得"
+      : "通常運賃より" + yen(destNormal - minD) + "お得";
+  } else if(minD > destNormal){
+    diffClass = "extra";
+    diffText = isRange
+      ? "通常運賃にあと" + yen(minD - destNormal) + "〜" + yen(maxD - destNormal)
+      : "通常運賃にあと" + yen(minD - destNormal);
+  } else if(minD === destNormal && maxD === destNormal){
+    diffClass = "same";
+    diffText = "通常運賃と同じ金額";
+  } else {
+    diffClass = "same";
+    diffText = "安くなる候補と、あと少し足す候補があります";
+  }
+  var label = analysis.kind === "over"
+    ? "割引運賃（5割引・目的地まで）"
+    : relation === "discount-extra"
+      ? "（参考）100km超の駅まで5割引で買う場合"
+      : "割引運賃（5割引・100km超の駅まで買う場合）";
+  var sizeClass = relation === "discount-cheaper" ? " cheaper"
+    : relation === "discount-extra" ? " pricier reference"
+    : " equal";
+  return '<div class="dest-first-fare discount' + (isRange ? " range" : "") +
+    sizeClass + '">' +
+    "<span>" + label + "</span><strong>" + valueText + "</strong>" +
+    '<span class="fare-diff ' + diffClass + '">' + diffText + "</span></div>";
+}
+function destFirstHtml(analyses, fromName, toName){
+  var hasCandidates = analyses.some(function(analysis){
+    return analysis.options.length;
+  });
+  var html = '<div class="dest-first" aria-label="目的地までの運賃">';
+  html += "<h3>目的地までの運賃</h3>";
+  analyses.forEach(function(analysis){
+    var modeLabel = analysis.mode === "shinkansen"
+      ? "新幹線を使う経路" : "在来線の経路";
+    var destNormal = analysis.fare.normal;
+    var discounts = [];
+    analysis.options.forEach(function(option){
+      if(discounts.indexOf(option.discount) === -1) discounts.push(option.discount);
+    });
+    discounts.sort(function(a,b){ return a - b; });
+    var verdictClass = "plain", verdict = "";
+    if(analysis.kind === "over"){
+      /* 目的地までで既に100kmを超える場合は、候補を出さず結論だけ */
+      verdictClass = "good";
+      verdict = fareNarrativeHtml(analysis.kind, destNormal,
+        analysis.fare.discount, discounts);
+    } else if(discounts.length){
+      /* 安くなる候補が1つでもあれば「お得」の色、同額・あと少し足す
+         候補だけなら「あと少し」の色にする */
+      verdictClass = discounts[0] < destNormal ? "good" : "extra";
+      verdict = fareNarrativeHtml(analysis.kind, destNormal,
+        analysis.fare.discount, discounts, analysis.options.length === 1);
+    } else if(analysis.kind === "extend-not-cheaper"){
+      verdict = "そのまま目的地まで買うのがよいでしょう。" +
+        "先まで延ばして営業キロ100kmを超えても、安くなる買い方はありません。";
+    } else {
+      verdict = "そのまま目的地まで買うのがよいでしょう。" +
+        "目的地の先へ延ばして100kmを超える駅が、収録範囲にありません。";
+    }
+    /* 候補がある場合は従来どおり。候補がない一択の場合は、方面と
+       乗り換えもこの結果に含めて1つにまとめる */
+    var destTransfer = transferText(analysis.path);
+    var directionHtml = analysis.options.length ? "" :
+      '<p class="dest-first-direction"><strong>' +
+      escapeHtml(directionLabel(analysis.path)) + "</strong>" +
+      (destTransfer ? "｜" + escapeHtml(destTransfer) : "") + "</p>";
+    var relation = fareRelation(analysis, destNormal, discounts);
+    var normalSizeClass = relation === "discount-cheaper" ? " pricier"
+      : relation === "same" || relation === "mixed" ? " equal"
+      : " cheaper";
+    html += '<div class="dest-first-group"><div class="dest-first-row"><div>' +
+      '<p class="dest-first-route">' + escapeHtml(displayName(fromName)) + "駅 → " +
+      escapeHtml(displayName(toName)) + "駅｜" + escapeHtml(modeLabel) + "<br>経路：" +
+      escapeHtml(routeSummary(analysis.path)) + "</p>" +
+      directionHtml +
+      '<p class="dest-first-km">営業キロ <strong>' + kmText(analysis.destKm) + "</strong></p></div>" +
+      '<div class="dest-first-fares">' +
+      '<div class="dest-first-fare' + normalSizeClass +
+      '"><span>通常運賃（目的地まで）</span><strong>' +
+      yen(destNormal) + "</strong></div>" +
+      discountFareHtml(analysis, destNormal, discounts, relation) +
+      "</div></div>" +
+      '<p class="dest-first-verdict ' + verdictClass + '">' + verdict + "</p>";
+    if(!analysis.options.length && analysis.kind !== "over"){
+      /* 以前は下のカードにあった例外注記と計算内訳。結論を繰り返さず、
+         この結果の中に1回だけ含める（候補がある場合は共通注記は
+         まとめ側に1回だけ出す） */
+      html += notesHtml(analysis, analysis.path, analysis.fare, !hasCandidates);
+      html += plainBreakdownHtml(analysis);
+    } else if(analysis.kind === "over"){
+      /* 目的地まで100km超で候補がない場合も、特急券などの例外注記は
+         この結果の中に1回だけ含める */
+      html += notesHtml(analysis, analysis.path, analysis.fare, true);
+    }
+    html += "</div>";
+  });
+  html += "</div>";
+  return html;
+}
+/* 候補に共通する運賃のまとめ（候補が複数件の場合だけ表示します。
+   1件だけの場合は、結論文とその駅のカードだけで足りるため出しません）。
+   運賃がすべて同じ候補は1つにまとめ、
+   違う候補がある場合は運賃ごとに分けて対象の駅名とあわせて表示する
+   （無理に一本化して誤解を招かないため）。結論の文は先頭に1回だけ出し、
+   ここでは大きな文字の運賃を示す（運賃が違う場合だけ、運賃ごとの
+   結論の文もここに出す）。「乗車券のみ5割引」の注記もここに1回だけ出す。 */
+function commonSummaryHtml(analyses, toName, hasPlainAnalysis){
+  var groups = [], byKey = {}, total = 0;
+  analyses.forEach(function(analysis){
+    var modeLabel = analysis.mode === "shinkansen"
+      ? "新幹線を使う経路" : "在来線の経路";
+    analysis.options.forEach(function(option){
+      total++;
+      var key = [modeLabel, analysis.kind, analysis.destKm.toFixed(1),
+        analysis.fare.normal, analysis.fare.discount,
+        option.fare.normal, option.discount].join("|");
+      if(!byKey[key]){
+        byKey[key] = {
+          modeLabel: modeLabel, kind: analysis.kind, destKm: analysis.destKm,
+          destNormal: analysis.fare.normal, destDiscount: analysis.fare.discount,
+          normal: option.fare.normal, discount: option.discount,
+          saving: option.saving, stations: []
+        };
+        groups.push(byKey[key]);
+      }
+      byKey[key].stations.push(stationLabel(option.station));
+    });
+  });
+  if(!groups.length) return "";
+  var multiple = groups.length > 1;
+  /* 色と文字の大きさの原則は先頭の結果と同じにそろえる。候補の
+     割引運賃が目的地の通常運賃より安い場合だけ緑で大きくし、
+     高い場合は「（参考）」として小さく弱くする。まとめ全体の色も、
+     安くなる候補だけの場合に限り緑にする */
+  function groupRelation(group){
+    return group.discount < group.destNormal ? "cheaper"
+      : group.discount > group.destNormal ? "extra" : "same";
+  }
+  var allCheaper = groups.every(function(group){
+    return groupRelation(group) === "cheaper";
+  });
+  var allExtra = groups.every(function(group){
+    return groupRelation(group) === "extra";
+  });
+  var summaryClass = allCheaper ? "" : allExtra ? " extra" : " mixed";
+  var html = '<div class="common-summary' + summaryClass +
+    '" aria-label="候補に共通する運賃">';
+  html += "<h3>" + (multiple ? "候補ごとの運賃のまとめ" : "候補に共通する運賃") + "</h3>";
+  html += '<p class="common-target">' + (multiple
+    ? "候補によって運賃が違うため、運賃ごとに分けて表示しています。下のカードの駅名で、どの運賃になるか確認してください。"
+    : "下の候補" + total + "件は、どの駅まで買っても運賃は同じです。") + "</p>";
+  groups.forEach(function(group){
+    html += '<div class="common-group">';
+    if(multiple || hasPlainAnalysis){
+      html += "<h4>" + escapeHtml(group.modeLabel) + "：" +
+        escapeHtml(group.stations.join("、")) + "まで買う場合</h4>";
+    }
+    /* 運賃が1種類だけのときは、先頭で通常運賃のすぐ下に割引運賃を
+       大きく出しているので、ここで金額を繰り返さない。運賃が候補ごとに
+       違うときだけ、内訳として運賃ごとの額をここに残す。 */
+    if(multiple){
+      var relation = groupRelation(group);
+      var discountClass = relation === "extra" ? " reference"
+        : relation === "same" ? " equal" : " cheaper";
+      var discountLabel = relation === "extra"
+        ? "（参考）候補駅までの割引後運賃（5割引）"
+        : "候補駅までの割引後運賃（5割引）";
+      html += '<div class="fares">' +
+        '<div class="fare pricier"><span class="fare-label">候補駅までの通常運賃</span><span class="fare-value">' +
+          yen(group.normal) + "</span></div>" +
+        '<div class="fare discount' + discountClass + '"><span class="fare-label">' +
+          discountLabel + '</span><span class="fare-value">' +
+          yen(group.discount) + "</span></div></div>";
+    }
+    /* 結論の文（理由・買える金額・お得な額／あと出す額・候補）は、
+       運賃が1種類だけのときは先頭で通常運賃のすぐ下に割引運賃を
+       大きく出しているので、ここでは金額を繰り返しません。
+       運賃が候補ごとに違うときは、先頭では金額の幅しか
+       示せないため、運賃ごとに同じ文の形でここに示します。 */
+    if(multiple){
+      var savingRelation = groupRelation(group);
+      html += '<div class="saving' +
+        (savingRelation === "extra" ? " extra"
+          : savingRelation === "same" ? " same" : "") + '"><p>' +
+        fareNarrativeHtml(group.kind, group.destNormal, group.destDiscount,
+          [group.discount]) + "</p></div>";
+    }
+    html += "</div>";
+  });
+  /* 特急券の注記は共通まとめに1回だけ。在来線で調べる場合は
+     新幹線に触れず、特急券の扱いだけを伝える */
+  html += '<p class="common-note">乗車券のみ5割引です。特急券' +
+    (routeMode === "shinkansen" ? "（新幹線特急券）" : "") +
+    'は別途必要で、割引の対象外です。</p>';
+  html += "</div>";
+  return html;
+}
+/* 候補1件につき、境界駅ファインダーの結果カードと同じ形のカード1枚。
+   主な方面も他の分岐も、大きさや見せ方を変えずに並べます。 */
+function candidateCardHtml(analysis, option, fromName, toName, isSingle){
+  var isShinkansenCard = analysis.mode === "shinkansen";
+  var branchLine = option.branchLine || option.lines[option.lines.length - 1] || "";
+  var tag = (isShinkansenCard ? "新幹線を使う経路" : "在来線の経路") +
+    (branchLine ? "・" + branchLine : "");
+  var destDisplay = displayName(toName);
+  var isDest = displayName(option.station) === destDisplay;
+  /* 方面（ホーム案内板の表現）と、路線をまたぐ場合の乗り換え駅を表示 */
+  var optionTransfer = transferText(option.path);
+  var directionHtml = "<strong>" + escapeHtml(directionLabel(option.path)) + "</strong>" +
+    (optionTransfer ? "｜" + escapeHtml(optionTransfer) : "") +
+    "<br>経路：" + escapeHtml(option.lines.join(" → "));
+  var stationHtml = escapeHtml(displayName(option.station)) +
+    (isSignalStation(option.station) ? '<span class="suffix">（信号場）</span>'
+      : (isShinkansenStation(option.station)
+          ? '<span class="suffix">（新幹線）</span><span class="suffix"> 駅</span>'
+          : '<span class="suffix"> 駅</span>'));
+  var kmNote = "出発駅からの営業キロ" +
+    (isDest ? "" : "・目的地の" + destDisplay + "駅で途中下車できます");
+  /* 候補が複数件の場合、運賃・安くなる額・特急券の注記は全候補に共通
+     （または運賃ごとに共通）なので、ここには繰り返さず候補一覧の前の
+     まとめに出す。候補が1件だけの場合はまとめを出さないため、特急券の
+     注記はこのカードに1回だけ出す。カードには駅名・方面・乗り換え・
+     営業キロ・経路と、候補固有の例外注記・計算内訳を残す。 */
+  var html = '<article class="card' + (isShinkansenCard ? " shinkansen" : "") + '">';
+  html += '<span class="route-tag">' + escapeHtml(tag) + "</span>";
+  html += '<p class="station">' + stationHtml + '<span class="suffix"> まで買えます</span></p>';
+  html += '<p class="direction">' + directionHtml + "</p>";
+  html += '<div class="km-row"><span class="km">' + kmText(option.km) + "</span>" +
+    '<span class="km-note">' + escapeHtml(kmNote) + "</span></div>";
+  html += notesHtml(analysis, option.path, option.fare, !!isSingle);
+  html += optionBreakdownHtml(analysis, option, toName);
+  html += "</article>";
+  return html;
+}
+function run(){
+  document.getElementById("swap-note").hidden = true;
+  var from = resolveStation(fromField.input.value, true);
+  var to = resolveStation(toField.input.value);
+  if(!from){
+    var typedFrom = resolveStation(fromField.input.value);
+    if(typedFrom && !isKyushuOriginStation(typedFrom)){
+      resultsBox.innerHTML = '<div class="empty">出発駅は九州内の駅から選んでください。<br>目的地には九州外の駅も選べます。</div>';
+      return;
+    }
+  }
+  if(!from || !to){
+    resultsBox.innerHTML = '<div class="empty">駅が見つかりませんでした。<br>出発駅と目的地の両方に、候補から駅を選んでください。</div>';
+    return;
+  }
+  fromField.selected = from; toField.selected = to;
+  fromField.input.value = displayName(from);
+  toField.input.value = displayName(to);
+  fromField.updateChips(); toField.updateChips();
+  fromField.hideSuggest(); toField.hideSuggest();
+  if(displayName(from) === displayName(to)){
+    resultsBox.innerHTML = '<div class="empty">出発駅と目的地が同じ駅です。<br>違う駅を選んでください。</div>';
+    return;
+  }
+  /* 在来線と新幹線は排他的に切り替え、選んだほうだけを検索する。
+     在来線で調べる場合は新幹線経由を一切探さず、新幹線で調べる場合は
+     新幹線を使う経路だけを探す（出発駅・目的地・候補駅への行き来に
+     在来線を使う区間は含む）。結果は常に1系統だけにする。 */
+  var routePath = shortestRoute(from, to, routeMode);
+  var analyses = routePath ? [analyzeRoute(routeMode, routePath)] : [];
+  var html = '<p class="result-head"><strong>' + escapeHtml(displayName(from)) + "駅 → " +
+    escapeHtml(displayName(to)) + "駅</strong> の買い方</p>";
+  if(!analyses.length){
+    html += '<div class="empty">' + (routeMode === "shinkansen"
+      ? "この区間では、新幹線を使う経路が成立しません。<br>上の「在来線で調べる」に切り替えてください。"
+      : "収録範囲のJR線では、在来線の経路が見つかりませんでした。<br>新幹線の駅など、在来線だけでは行けない区間かもしれません。上の「新幹線で調べる」に切り替えてみてください。") +
+      "</div>";
+    resultsBox.innerHTML = html;
+    return;
+  }
+  /* 共通ルール：候補・共通まとめ・カードより前に、目的地までの
+     営業キロと通常運賃をまず出す */
+  html += destFirstHtml(analyses, from, to);
+  /* 候補は1候補1カードに平らに並べる（主な方面も他の分岐も同じ見せ方）。
+     候補がない経路（目的地までで既に100kmを超える場合と、先まで
+     延ばしても安くならない場合）は選択肢が一択なので、カードは出さず、
+     先頭の結果1つにまとめる。 */
+  var cardHtmls = [];
+  var candidateCount = 0;
+  var hasPlainAnalysis = analyses.some(function(analysis){
+    return !analysis.options.length && analysis.kind !== "over";
+  });
+  candidateCount = analyses[0].options.length;
+  analyses.forEach(function(analysis){
+    analysis.options.forEach(function(option){
+      cardHtmls.push(candidateCardHtml(analysis, option, from, to,
+        candidateCount === 1));
+    });
+  });
+  var cheaperCount = 0, extraCount = 0;
+  analyses.forEach(function(analysis){
+    analysis.options.forEach(function(option){
+      if(option.discount < analysis.fare.normal) cheaperCount++;
+      else extraCount++;
+    });
+  });
+  /* 件数の小文は候補が複数件の場合だけ出す。1件だけの場合は、
+     結論文とその駅のカードだけで足りるため繰り返さない。 */
+  var candidateText = "";
+  if(candidateCount > 1 && cheaperCount && extraCount){
+    candidateText = "安くなる候補と、あと少し足すと遠くまで行ける候補が合わせて" +
+      candidateCount + "件見つかりました。1候補1カードで表示しています。";
+  } else if(candidateCount > 1 && extraCount){
+    candidateText = "あと少し足すと遠くまで行ける候補が" + candidateCount +
+      "件見つかりました。1候補1カードで表示しています。";
+  } else if(candidateCount > 1){
+    candidateText = "割引を使って買える候補が" + candidateCount +
+      "件見つかりました。1候補1カードで表示しています。";
+  }
+  html += '<p class="result-sub">' + (routeMode === "shinkansen"
+    ? "新幹線を使う経路で比べています。"
+    : "在来線の経路で比べています。") + candidateText + "</p>";
+  var allStations = [];
+  analyses.forEach(function(a){
+    a.path.stations.forEach(function(st){ allStations.push(displayName(st)); });
+    a.options.forEach(function(option){
+      option.path.stations.forEach(function(st){ allStations.push(displayName(st)); });
+    });
+  });
+  if(allStations.indexOf("姪浜") !== -1){
+    html += '<div class="notice"><strong>姪浜〜博多間は福岡市地下鉄です。</strong>' +
+      "この区間はJR線とは別計算（別運賃）になります。下の営業キロ・運賃はJR線経由のものです。</div>";
+  }
+  if(allStations.indexOf("八代") !== -1 && allStations.indexOf("川内") !== -1){
+    html += '<div class="notice"><strong>八代〜川内間は肥薩おれんじ鉄道です。</strong>' +
+      "JR線とは別計算になります。下の営業キロ・運賃はJR線経由のものです。</div>";
+  }
+  /* 共通の運賃・注記は、候補が複数件の場合に候補一覧の前に1回だけ
+     （運賃が違う候補は分けて）。1件だけの場合は共通のまとめを出さず、
+     結論文とその駅のカードだけにする（金額の再掲を避ける）。 */
+  if(candidateCount > 1){
+    html += commonSummaryHtml(analyses, to, hasPlainAnalysis);
+  }
+  html += '<div class="cards">';
+  if(!cardHtmls.length){
+    /* 候補がなく先頭の結果だけの場合も、その下に広告を1つ置く */
+    html += infeedAdHtml(true);
+  }
+  cardHtmls.forEach(function(cardHtml, index){
+    html += cardHtml;
+    /* カードとカードの間だけでなく、最後のカードの下にも1つ置く
+       （カード1枚ならその下に1個、複数枚ならカード数と同じ個数） */
+    html += infeedAdHtml(index === cardHtmls.length - 1);
+  });
+  html += "</div>";
+  analyses.forEach(function(analysis){
+    if(analysis.truncated){
+      html += '<p class="result-note">ほかにも分岐がありますが、主な候補を表示しています（全' +
+        analysis.totalOptionCount + "方面）。</p>";
+    }
+  });
+  /* 新幹線で調べる場合は、特急券が別途必要な注記を結果の中に既に
+     1回出している（共通のまとめ／1件のカード／先頭の結果）ため、
+     ここでは繰り返さない。 */
+  html += '<p class="result-note">100kmを超える普通乗車券は、後戻りしない限り途中下車できます。有効期間は200kmまで2日間、以降200kmごとに1日延びます。大都市近郊区間内のみの乗車券など例外が' +
+    (routeMode === "shinkansen" ? "あります。" : "あり、特急の料金券は別途必要です。") + "</p>";
+  resultsBox.innerHTML = html;
+}
+
+/* 初期表示：熊本→筑後船小屋で比べた状態で開く */
+run();
+</script>
+</body>
+</html>
