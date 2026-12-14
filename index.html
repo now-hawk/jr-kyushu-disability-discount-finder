@@ -275,7 +275,7 @@ footer{margin-top:26px}
   <div class="field-block">
     <label class="field-label" for="from-input"><span class="field-kind">出発駅</span>（九州内の駅・漢字・ひらがなで検索できます）</label>
     <div class="search-box">
-      <input type="text" id="from-input" value="熊本" autocomplete="off" enterkeyhint="search"
+      <input type="text" id="from-input" autocomplete="off" enterkeyhint="search"
         placeholder="例：くまもと、熊本、はかた" aria-describedby="search-hint" aria-expanded="false" role="combobox" aria-controls="from-suggest" aria-autocomplete="list">
       <div class="suggest" id="from-suggest" role="listbox" hidden></div>
     </div>
@@ -289,7 +289,7 @@ footer{margin-top:26px}
   <div class="field-block">
     <label class="field-label" for="to-input"><span class="field-kind">目的地</span>（九州外の駅も選べます・漢字・ひらがなで検索できます）</label>
     <div class="search-box">
-      <input type="text" id="to-input" value="筑後船小屋" autocomplete="off" enterkeyhint="search"
+      <input type="text" id="to-input" autocomplete="off" enterkeyhint="search"
         placeholder="例：ちくごふなごや、博多、おおいた" aria-describedby="search-hint" aria-expanded="false" role="combobox" aria-controls="to-suggest" aria-autocomplete="list">
       <div class="suggest" id="to-suggest" role="listbox" hidden></div>
     </div>
@@ -1335,7 +1335,7 @@ function makeField(prefix, kyushuOriginOnly){
   input.addEventListener("input", showSuggest);
   input.addEventListener("focus", showSuggest);
   input.addEventListener("keydown", function(ev){
-    if(ev.key === "Enter"){ ev.preventDefault(); hideSuggest(); run(); }
+    if(ev.key === "Enter"){ ev.preventDefault(); hideSuggest(); run(true); }
     if(ev.key === "Escape") hideSuggest();
   });
   document.addEventListener("click", function(ev){
@@ -1348,7 +1348,7 @@ function makeField(prefix, kyushuOriginOnly){
 }
 var fromField = makeField("from", true);
 var toField = makeField("to", false);
-document.getElementById("search-button").addEventListener("click", run);
+document.getElementById("search-button").addEventListener("click", function(){ run(true); });
 document.getElementById("swap-button").addEventListener("click", function(){
   var swapNote = document.getElementById("swap-note");
   var destination = resolveStation(toField.input.value);
@@ -1896,8 +1896,15 @@ function candidateCardHtml(analysis, option, fromName, toName, isSingle){
   html += "</article>";
   return html;
 }
-function run(){
+function run(showEmptyMessage){
   document.getElementById("swap-note").hidden = true;
+  /* 初期表示や片方だけ選んだ状態では、結果も案内も出さない。
+     「買い方を比べる」やEnterで明示的に検索したときだけ案内する */
+  if(!showEmptyMessage &&
+     (!normalizeInput(fromField.input.value) || !normalizeInput(toField.input.value))){
+    resultsBox.innerHTML = "";
+    return;
+  }
   var from = resolveStation(fromField.input.value, true);
   var to = resolveStation(toField.input.value);
   if(!from){
@@ -2025,8 +2032,7 @@ function run(){
   resultsBox.innerHTML = html;
 }
 
-/* 初期表示：熊本→筑後船小屋で比べた状態で開く */
-run();
+/* 初期表示：出発駅・目的地とも空欄で開き、検索結果は表示しない */
 </script>
 </body>
 </html>
