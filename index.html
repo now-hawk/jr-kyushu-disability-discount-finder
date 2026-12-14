@@ -232,9 +232,14 @@ details.path p.judgement{color:var(--ink);font-weight:700;background:var(--brand
 .notes-subhead{font-size:1rem;color:var(--brand-dark);margin:18px 0 8px}
 .notes a{color:var(--brand-dark);font-weight:700}
 footer{margin-top:26px}
-.ad-slot{border:2px dashed #dcc0c5;border-radius:14px;background:#faf1f2;color:var(--muted);
-  text-align:center;padding:26px 16px;margin-bottom:14px;font-weight:700}
-.ad-slot small{display:block;font-weight:400;font-size:.85rem;margin-top:4px}
+/* 忍者AdMax 300x250 インライン広告枠。広告が読み込まれる前・
+   表示されない環境でも高さを確保し、レイアウトがずれないようにする */
+.ad-slot{border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--muted);
+  text-align:center;padding:10px 8px;margin-bottom:14px;min-height:282px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  overflow:hidden}
+.ad-slot .ad-label{font-size:.78rem;line-height:1.4;color:var(--muted)}
+.ad-slot iframe,.ad-slot img{max-width:100%}
 .ad-slot--infeed{grid-column:1/-1;margin-bottom:0}
 .disclaimer{font-size:.85rem;color:var(--muted);background:#fff;border:1px solid var(--line);
   border-radius:14px;padding:16px 18px}
@@ -341,7 +346,12 @@ footer{margin-top:26px}
 </section>
 
 <footer>
-  <div class="ad-slot" aria-label="広告表示スペース">広告表示スペース（バナー枠）<small>ここにバナー広告が表示されます</small></div>
+  <div class="ad-slot" data-ad-placement="footer" aria-label="広告">
+    <span class="ad-label">広告</span>
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/s/aac74d6d7c52c005cb862e361c0663f0"></script>
+    <!-- admax -->
+  </div>
   <div class="disclaimer">
     <h3>免責事項</h3>
     <p>本アプリは、収録した駅間営業キロデータをもとに最短営業キロの経路で探索し、運賃と買い方の目安を表示するものです。実際の営業キロ・運賃・割引の適用条件は、JR各社の旅客営業規則および窓口・公式サイトの案内が優先します。きっぷを購入する前に、必ず駅窓口等でご確認ください。</p>
@@ -1402,11 +1412,28 @@ function usesBrt(pathInfo){
   return pathInfo.lines.indexOf("日田彦山線・BRT") !== -1 &&
     pathInfo.stations.some(function(s){ return brtStations.indexOf(s) !== -1; });
 }
+/* 忍者AdMaxの広告タグ（300x250 インライン枠）。
+   結果間・結果下の枠は検索のたびに動的に生成されるため、innerHTMLに
+   scriptタグを書いても実行されない。枠のHTMLだけを先に置き、DOMへ
+   反映したあと mountInfeedAds() で script要素を作って挿入し、
+   実行される形で読み込む。フッターの枠は静的HTMLにタグを直接置く。 */
+var ADMAX_SRC = "https://adm.shinobi.jp/s/aac74d6d7c52c005cb862e361c0663f0";
 function infeedAdHtml(isAfterLast){
   return '<div class="ad-slot ad-slot--infeed" data-ad-placement="' +
-    (isAfterLast ? "after-last-result" : "between-results") + '" aria-label="広告表示スペース">' +
-    '広告表示スペース（' + (isAfterLast ? "結果下" : "結果間") +
-    'バナー枠）<small>ここにバナー広告が表示されます</small></div>';
+    (isAfterLast ? "after-last-result" : "between-results") +
+    '" data-ad-pending="true" aria-label="広告">' +
+    '<span class="ad-label">広告</span></div>';
+}
+function mountInfeedAds(container){
+  var slots = container.querySelectorAll("[data-ad-pending]");
+  Array.prototype.forEach.call(slots, function(slot){
+    slot.removeAttribute("data-ad-pending");
+    slot.appendChild(document.createComment(" admax "));
+    var script = document.createElement("script");
+    script.src = ADMAX_SRC;
+    slot.appendChild(script);
+    slot.appendChild(document.createComment(" admax "));
+  });
 }
 function fareLinesHtml(fb){
   var html = "";
@@ -2030,6 +2057,8 @@ function run(showEmptyMessage){
   html += '<p class="result-note">100kmを超える普通乗車券は、後戻りしない限り途中下車できます。有効期間は200kmまで2日間、以降200kmごとに1日延びます。大都市近郊区間内のみの乗車券など例外が' +
     (routeMode === "shinkansen" ? "あります。" : "あり、特急の料金券は別途必要です。") + "</p>";
   resultsBox.innerHTML = html;
+  /* 結果間・結果下の広告枠に、実行される形で広告タグを読み込む */
+  mountInfeedAds(resultsBox);
 }
 
 /* 初期表示：出発駅・目的地とも空欄で開き、検索結果は表示しない */
