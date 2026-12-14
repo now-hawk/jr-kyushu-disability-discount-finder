@@ -240,6 +240,10 @@ footer{margin-top:26px}
   overflow:hidden}
 .ad-slot .ad-label{font-size:.78rem;line-height:1.4;color:var(--muted)}
 .ad-slot iframe,.ad-slot img{max-width:100%}
+/* 結果間・結果下の広告は iframe の中でタグを読み込む（理由は
+   mountInfeedAds のコメント参照）。300x250・枠線なし・中央寄せ */
+.ad-slot iframe.ad-frame{width:300px;height:250px;border:0;display:block;
+  margin:0 auto;background:transparent}
 .ad-slot--infeed{grid-column:1/-1;margin-bottom:0}
 .disclaimer{font-size:.85rem;color:var(--muted);background:#fff;border:1px solid var(--line);
   border-radius:14px;padding:16px 18px}
@@ -1425,10 +1429,14 @@ function usesBrt(pathInfo){
    スマホ向けとPC向けの2つの枠があり、画面幅でどちらか一方だけを
    読み込む（767px以下はスマホ向け、768px以上はPC向け。両方は
    同時に読み込まない）。フッターの枠はHTML側で同じ条件で出し分ける。
-   結果間・結果下の枠は検索のたびに動的に生成されるため、innerHTMLに
-   scriptタグを書いても実行されない。枠のHTMLだけを先に置き、DOMへ
-   反映したあと mountInfeedAds() で script要素を作って挿入し、
-   実行される形で読み込む。 */
+   結果間・結果下の枠は検索のたびに動的に生成される。標準タグは
+   document.write で広告を描画する方式のため、検索後に
+   createElement('script') で動的挿入しても描画されず、「広告」の
+   文字だけが残ってしまう（静的HTMLに置いたフッターのタグは表示
+   される）。そのため枠のHTMLだけを先に置き、DOMへ反映したあと
+   mountInfeedAds() で各枠に iframe（srcdoc）を作り、その中で
+   通常の scriptタグとしてタグを読み込む。iframe内ではHTMLの
+   解析中に実行されるので document.write が正常に働く。 */
 var ADMAX_SRC_SMARTPHONE = "https://adm.shinobi.jp/s/aac74d6d7c52c005cb862e361c0663f0";
 var ADMAX_SRC_PC = "https://adm.shinobi.jp/s/cd9ddc84bdc84b5d73f55bc4f875e61a";
 function admaxSrc(){
@@ -1445,13 +1453,29 @@ function infeedAdHtml(isAfterLast){
 function mountInfeedAds(container){
   var slots = container.querySelectorAll("[data-ad-pending]");
   var src = admaxSrc();
+  /* iframe内は通常のHTMLとして解析されるため、標準タグをそのまま
+     scriptタグで読み込めば document.write が働く。「広告」ラベルは
+     iframeの外（枠側）に残す。検索を繰り返しても、結果全体を
+     innerHTML で置き換えるため古い枠・iframeは残らず、ここでも
+     処理済みの枠には二重に iframe を作らない */
+  var frameDoc = "<!doctype html><html><head><meta charset=\"utf-8\">" +
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+    "<style>html,body{margin:0;padding:0;background:transparent}" +
+    "body{text-align:center;overflow:hidden}</style></head><body>" +
+    "<!-- admax --><script src=\"" + src + "\"><\/script><!-- admax -->" +
+    "</body></html>";
   Array.prototype.forEach.call(slots, function(slot){
     slot.removeAttribute("data-ad-pending");
-    slot.appendChild(document.createComment(" admax "));
-    var script = document.createElement("script");
-    script.src = src;
-    slot.appendChild(script);
-    slot.appendChild(document.createComment(" admax "));
+    if(slot.querySelector("iframe.ad-frame")){ return; }
+    var frame = document.createElement("iframe");
+    frame.className = "ad-frame";
+    frame.title = "広告";
+    frame.width = 300;
+    frame.height = 250;
+    frame.setAttribute("scrolling", "no");
+    frame.setAttribute("frameborder", "0");
+    frame.srcdoc = frameDoc;
+    slot.appendChild(frame);
   });
 }
 function fareLinesHtml(fb){
@@ -2076,7 +2100,8 @@ function run(showEmptyMessage){
   html += '<p class="result-note">100kmを超える普通乗車券は、後戻りしない限り途中下車できます。有効期間は200kmまで2日間、以降200kmごとに1日延びます。大都市近郊区間内のみの乗車券など例外が' +
     (routeMode === "shinkansen" ? "あります。" : "あり、特急の料金券は別途必要です。") + "</p>";
   resultsBox.innerHTML = html;
-  /* 結果間・結果下の広告枠に、実行される形で広告タグを読み込む */
+  /* 結果間・結果下の広告枠に iframe を作り、その中で広告タグを読み込む
+     （結果全体を置き換えた直後なので、前の検索の枠は残らない） */
   mountInfeedAds(resultsBox);
 }
 
