@@ -358,6 +358,7 @@ footer{margin-top:26px}
     <li>新幹線を使う場合、割引になるのは<strong>乗車券のみ</strong>です。特急券（新幹線特急券）は別途必要で、障害者割引の対象外です。</li>
     <li>地方交通線を含む経路では、幹線の営業キロと、地方交通線の営業キロを1.1倍した<strong>擬制キロ</strong>の合計で運賃区分を判定しています。地方交通線のみ・幹線と地方交通線の組み合わせで特定運賃が適用される場合は、その額で計算しています。</li>
     <li><strong>宮崎空港線（田吉〜宮崎空港）</strong>を含む経路では、運賃区分の額に加算運賃130円を加えた額が通常運賃となり、割引後はその合計額の5割引（10円未満切り捨て）で表示します。</li>
+    <li><strong>福岡近郊区間</strong>（鹿児島本線 門司港〜鳥栖間、香椎線・篠栗線・筑豊本線・後藤寺線・博多南線の全線、日豊本線 小倉〜行橋間、日田彦山線 城野〜添田間）の中だけの切符は、区間内のどの経路で乗っても運賃は変わりませんが、途中下車できず、有効期間は1日です。出発駅と目的地がどちらも区間内の検索ではその旨を表示し、終点も区間内になる候補は、目的地で途中下車できないため除いています。</li>
   </ul>
   <h3 class="notes-subhead">目的地や候補が九州外にまたがる場合</h3>
   <ul class="notes">
@@ -515,6 +516,45 @@ var OUTSIDE_KYUSHU_STATIONS = ["下関","幡生","新下関","長府","小月","
   "戸田","福川","新南陽","徳山"];
 function isKyushuOriginStation(name){
   return OUTSIDE_KYUSHU_STATIONS.indexOf(displayName(name)) === -1;
+}
+/* 福岡近郊区間（大都市近郊区間）。区間内相互発着の普通乗車券は、
+   区間内のどの経路で乗っても運賃は変わりませんが、途中下車できず、
+   有効期間は1日です。そのため、出発駅と目的地がどちらも区間内の
+   検索ではその旨を表示し、終点も区間内になる候補（目的地で途中下車
+   できない切符）は候補から除きます。終点が区間外の候補は、切符が
+   区間内だけで完結しないため、目的地で途中下車できます。
+   範囲は [路線名, 区間の最初の駅, 範囲の始点, 範囲の終点] で、
+   駅名は路線データから取り出します（博多南線は収録範囲外のため
+   含みません。新幹線は区間に含まれません）。 */
+var FUKUOKA_SUBURBAN_RANGES = [
+  ["鹿児島本線", "門司港", "門司港", "鳥栖"],
+  ["香椎線", "西戸崎", "西戸崎", "宇美"],
+  ["篠栗線", "桂川", "桂川", "吉塚"],
+  ["日豊本線", "小倉", "小倉", "行橋"],
+  ["日田彦山線・BRT", "城野", "城野", "添田"],
+  ["筑豊本線", "若松", "若松", "原田"],
+  ["後藤寺線", "田川後藤寺", "田川後藤寺", "新飯塚"]
+];
+var FUKUOKA_SUBURBAN_STATIONS = {};
+FUKUOKA_SUBURBAN_RANGES.forEach(function(range){
+  var line = null;
+  LINES.forEach(function(candidate){
+    if(candidate.name !== range[0]) return;
+    var first = candidate.text.split(/\s*-\(([\d.]+)\)-\s*/)[0].trim();
+    if(first === range[1]) line = candidate;
+  });
+  if(!line) return;
+  var parts = line.text.split(/\s*-\(([\d.]+)\)-\s*/);
+  var stations = [];
+  for(var i=0;i<parts.length;i+=2) stations.push(parts[i].trim());
+  var a = stations.indexOf(range[2]), b = stations.indexOf(range[3]);
+  if(a === -1 || b === -1) return;
+  stations.slice(Math.min(a,b), Math.max(a,b) + 1).forEach(function(name){
+    FUKUOKA_SUBURBAN_STATIONS[name] = true;
+  });
+});
+function isFukuokaSuburbanStation(name){
+  return !!FUKUOKA_SUBURBAN_STATIONS[displayName(name)];
 }
 var THRESHOLD_KM = 100.0;
 /* 「あとちょっと足せば遠くまで行ける」提示の境界線（円）。
@@ -970,7 +1010,7 @@ function extensionTree(routePath, mode){
     routeLastLine: routeLastLine
   };
 }
-function findSideTripOptions(routePath, mode, destFare){
+function findSideTripOptions(routePath, mode, destFare, excludeSuburbanTerminus){
   var destKm = destFare.operatingKm;
   var destNormal = destFare.normal;
   var destOver = destKm > THRESHOLD_KM + EPS;
@@ -980,7 +1020,7 @@ function findSideTripOptions(routePath, mode, destFare){
      先まで延ばして割引になる候補を探します。 */
   if(destOver && destFare.discount < destNormal){
     return {options:[], main:null, others:[], hasExtension:false,
-      truncated:false, totalCount:0};
+      truncated:false, totalCount:0, excludedSuburbanOption:false};
   }
   /* 候補として表示してよい割引後運賃の上限は「あとちょっと足せば遠くまで
      行ける」提示として、目的地までの通常運賃＋EXTRA_FARE_LIMIT_YEN です。
@@ -1040,6 +1080,7 @@ function findSideTripOptions(routePath, mode, destFare){
      割引にならない経路では、目的地の先で初めて割引になる駅から同じ
      扱いにします。表示する選択肢はすべて、割引後運賃が上限以内である
      ことが保証されます。 */
+  var excludedSuburbanOption = false;
   function dfs(station, pathInfo, lockedFare){
     var fare = fareBreakdown(pathInfo);
     var myLocked = lockedFare;
@@ -1068,6 +1109,14 @@ function findSideTripOptions(routePath, mode, destFare){
       fare.discount <= fareCap && fare.discount < fare.normal &&
       !isSignalStation(station) &&
       (lastType !== "transfer" || station === tree.destNode);
+    /* 出発駅と目的地がどちらも福岡近郊区間内の場合、終点も区間内に
+       なる候補は目的地で途中下車できない切符になるため除きます。
+       その分岐の手前に区間外の駅があれば、そちらが候補になります */
+    if(eligible && excludeSuburbanTerminus &&
+       isFukuokaSuburbanStation(station)){
+      excludedSuburbanOption = true;
+      eligible = false;
+    }
     if(eligible && produced === 0){
       options.push(optionFrom(pathInfo, fare));
       return 1;
@@ -1088,7 +1137,8 @@ function findSideTripOptions(routePath, mode, destFare){
   options = Object.keys(byName).map(function(name){ return byName[name]; });
   if(!options.length){
     return {options:[], main:null, others:[], hasExtension:hasExtension,
-      truncated:false, totalCount:0};
+      truncated:false, totalCount:0,
+      excludedSuburbanOption:excludedSuburbanOption};
   }
   /* 主な経路は、目的地の先をそのまま進む方面（路線変更が最も少ない分岐） */
   var sorted = options.slice().sort(function(a,b){
@@ -1120,18 +1170,26 @@ function findSideTripOptions(routePath, mode, destFare){
     return b.km - a.km;
   });
   return {options:[main].concat(others), main:main, others:others,
-    hasExtension:hasExtension, truncated:truncated, totalCount:totalCount};
+    hasExtension:hasExtension, truncated:truncated, totalCount:totalCount,
+    excludedSuburbanOption:excludedSuburbanOption};
 }
 
 /* ---------- 経路ごとの分析 ---------- */
 function analyzeRoute(mode, path){
   var fare = fareBreakdown(path);
-  var side = findSideTripOptions(path, mode, fare);
+  /* 福岡近郊区間の特例は在来線の区間だけの話です。新幹線を使う経路は
+     区間に含まれないため、新幹線で調べる場合は適用しません */
+  var fukuokaSuburban = mode === "local" &&
+    isFukuokaSuburbanStation(path.stations[0]) &&
+    isFukuokaSuburbanStation(path.stations[path.stations.length - 1]);
+  var side = findSideTripOptions(path, mode, fare, fukuokaSuburban);
   var result = {
     mode: mode, path: path, fare: fare, destKm: fare.operatingKm,
     options: side.options, mainOption: side.main, otherOptions: side.others,
     hasExtension: side.hasExtension, truncated: side.truncated,
     totalOptionCount: side.totalCount,
+    fukuokaSuburban: fukuokaSuburban,
+    excludedSuburbanOption: side.excludedSuburbanOption,
     saving: 0, extra: 0, effective: fare.normal, kind: ""
   };
   if(fare.operatingKm > THRESHOLD_KM + EPS && fare.discount < fare.normal){
@@ -1838,6 +1896,22 @@ function destFirstHtml(analyses, fromName, toName){
       discountFareHtml(analysis, destNormal, discounts, relation) +
       "</div></div>" +
       '<p class="dest-first-verdict ' + verdictClass + '">' + verdict + "</p>";
+    if(analysis.fukuokaSuburban){
+      /* 福岡近郊区間内どうしの検索では、経路によらず運賃が変わらない
+         ことと、途中下車できない・有効期間1日であることを結果の
+         近くに明示する。候補は終点が区間外の駅だけに絞っている */
+      html += '<p class="note">出発駅と目的地は、どちらも<strong>福岡近郊区間</strong>の中です。' +
+        "区間内の経路であれば、どの経路で乗っても運賃は変わりません。" +
+        "ただし、この切符では途中下車できず、有効期間は1日です。";
+      if(analysis.excludedSuburbanOption){
+        html += "終点も区間内になる候補は、目的地で途中下車できないため除いています。" +
+          (analysis.options.length
+            ? "下の候補は終点が区間外のため、目的地で途中下車できます。" : "");
+      } else if(analysis.options.length){
+        html += "下の候補は終点が区間外のため、目的地で途中下車できます。";
+      }
+      html += "</p>";
+    }
     if(!analysis.options.length && analysis.kind !== "over"){
       /* 以前は下のカードにあった例外注記と計算内訳。結論を繰り返さず、
          この結果の中に1回だけ含める（候補がある場合は共通注記は
